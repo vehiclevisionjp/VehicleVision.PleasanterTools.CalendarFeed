@@ -62,7 +62,7 @@ public sealed class AppSettingsProvider(
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CacheEntry? _cache;
 
-    private static string ContextOf(string key) => $"calendarfeed:setting:{key}";
+    private static string ContextOf(string key) => SecretContexts.AppSetting(key);
 
     /// <summary>
     /// 起動直後（DB を読む前）の設定。外部設定と既定値だけ。

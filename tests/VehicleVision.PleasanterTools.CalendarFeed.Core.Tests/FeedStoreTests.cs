@@ -61,7 +61,7 @@ public sealed class EnabledDatabasesAttribute : DataAttribute
 [Collection(TestDatabases.CollectionName)]
 public sealed class FeedStoreTests : IDisposable
 {
-    private static readonly string TestKey = SecretProtector.GenerateKey();
+    private static readonly string TestKey = CoreSecretProtector.GenerateKey();
     private const string ApiKey = "6ce6c0fd2f4aea3c093c3ebdd7d4ea3250a132b4867d68e7d1abe35c2499664a";
 
     private readonly string _sqlitePath = Path.Combine(Path.GetTempPath(), $"calendarfeed-{Guid.NewGuid():N}.db");
@@ -82,7 +82,7 @@ public sealed class FeedStoreTests : IDisposable
     {
         var factory = FactoryFor(provider);
         TestDatabases.Migrate(provider, ConnectionStringFor(provider));
-        return new FeedStore(factory, new SecretProtector(TestKey));
+        return new FeedStore(factory, new CoreSecretProtector(TestKey));
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public sealed class FeedStoreTests : IDisposable
 
         Assert.Equal(ApiKey, await store.GetApiKeyAsync(feed.Id));
         var (cipher, hint, tz, language) = await RawAsync(provider, feed.Id);
-        Assert.StartsWith("v1:", cipher, StringComparison.Ordinal);
+        Assert.StartsWith("v2$", cipher, StringComparison.Ordinal); // Core.Security は v2$ を書く（旧の v1: は読めるだけ）
         Assert.DoesNotContain(ApiKey, cipher, StringComparison.Ordinal);
         Assert.Equal(ApiKey[^4..], hint);
         Assert.Equal("Asia/Tokyo", tz);
@@ -294,7 +294,7 @@ public sealed class FeedStoreTests : IDisposable
         var store = StoreFor(provider);
         var (feed, _) = await store.CreateAsync(
             "a", 1, new FeedMapping(), new Dictionary<string, string>(), new FeedAccess(ApiKey));
-        var otherKey = new FeedStore(FactoryFor(provider), new SecretProtector(SecretProtector.GenerateKey()));
+        var otherKey = new FeedStore(FactoryFor(provider), new CoreSecretProtector(CoreSecretProtector.GenerateKey()));
 
         await Assert.ThrowsAnyAsync<CryptographicException>(() => otherKey.GetApiKeyAsync(feed.Id));
     }

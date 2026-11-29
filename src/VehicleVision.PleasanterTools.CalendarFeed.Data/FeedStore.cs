@@ -31,7 +31,7 @@ public sealed class FeedStore(IDbConnectionFactory connections, ISecretProtector
     private string Sql(string sql) => SqlDialect.Format(connections.Provider, sql);
 
     /// <summary>暗号文を持ち主（フィード ID）に束縛する文脈。</summary>
-    private static string ContextOf(Guid id) => $"calendarfeed:apikey:{id:D}";
+    private static string ContextOf(Guid id) => SecretContexts.FeedApiKey(id);
 
     /// <summary>見分けるための末尾。短い API キーは末尾を出さない（空文字＝登録済み・末尾なし）。</summary>
     internal static string HintOf(string apiKey) => apiKey.Length >= 16 ? apiKey[^4..] : string.Empty;

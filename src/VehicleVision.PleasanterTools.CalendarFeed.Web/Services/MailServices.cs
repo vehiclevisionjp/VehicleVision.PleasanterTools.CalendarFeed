@@ -13,7 +13,7 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
 /// <remarks>**平文の列を作らない。** 鍵が無い・違うと復号できず、送信ワーカーはデッドレターへ回す（2 要素の共有鍵と同じ前提）。</remarks>
 public sealed class MailPayloadProtector(ISecretProtector protector) : IMailPayloadProtector
 {
-    private const string Context = "calendarfeed:mail";
+    private const string Context = SecretContexts.MailPayload;
 
     public string Protect(OutgoingMail mail)
     {

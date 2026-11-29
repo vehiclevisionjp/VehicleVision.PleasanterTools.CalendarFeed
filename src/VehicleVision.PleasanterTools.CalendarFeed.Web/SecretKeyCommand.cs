@@ -1,7 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using VehicleVision.PleasanterTools.CalendarFeed.Security;
 using VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
+using VehicleVision.PleasanterTools.Core.Security;
+using CoreSecretKeyCommand = VehicleVision.PleasanterTools.Core.Security.SecretKeyCommand;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web;
 
@@ -37,11 +38,9 @@ public static class SecretKeyCommand
     /// <summary>実行する。終了コードを返す（0 なら成功）。</summary>
     public static int Run(string[] args, TextWriter output, TextWriter error, string? currentDirectory = null)
     {
-        var key = SecretProtector.GenerateKey();
         if (!args.Contains(WriteArgument, StringComparer.Ordinal))
         {
-            output.WriteLine(key);
-            return 0;
+            return CoreSecretKeyCommand.Run(null, output, error) ? 0 : 1;
         }
 
         var directory = DirectoryOf(args, currentDirectory ?? Directory.GetCurrentDirectory());
@@ -51,24 +50,14 @@ public static class SecretKeyCommand
             return 1;
         }
 
+        // 鍵の生成・原子的な書き込み・0600・既存ファイルの他のキーを残す扱いは Core.Security が持つ（Issue #262）。
+        // 同じファイルに別の鍵が入っていれば断る（上の確認とは別に、Core 側でも上書きしない）
         var path = Path.Combine(directory, "Security.local.json");
-        Directory.CreateDirectory(directory);
-        var json = File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path), documentOptions: new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip }) as JsonObject ?? new JsonObject() : new JsonObject();
-        json[SettingKey] = key;
-
-        // 途中で切れても壊さない（書いてから置き換える）
-        var temporary = path + ".tmp";
-        File.WriteAllText(temporary, json.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + Environment.NewLine);
-        if (!OperatingSystem.IsWindows())
+        if (!CoreSecretKeyCommand.Run(path, output, error, SettingKey, SecretKeyFileMode.AddToExisting))
         {
-            // 鍵を含むので、所有者だけが読み書きできるようにする
-            File.SetUnixFileMode(temporary, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            return 1;
         }
 
-        File.Move(temporary, path, overwrite: true);
-
-        output.WriteLine($"Wrote a new secret key to {path}.");
-        output.WriteLine("Back it up now: if it is lost, the API keys and 2FA secrets stored in the database cannot be decrypted.");
         output.WriteLine("If the file system is not persistent (for example a container), set CALENDARFEED_SECRET_KEY as an environment variable instead.");
         return 0;
     }

@@ -32,7 +32,7 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Endpoints;
 public static class AdminSamlEndpoints
 {
     private const string RelayCookieName = "calendarfeed_saml";
-    private const string ProtectorContext = "calendarfeed:saml-relay";
+    private const string ProtectorContext = SecretContexts.SamlRelay;
     private const string Entry = "/admin/";
     private static readonly TimeSpan RelayLifetime = TimeSpan.FromMinutes(15);
 

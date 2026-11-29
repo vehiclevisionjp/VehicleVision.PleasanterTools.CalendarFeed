@@ -39,7 +39,7 @@ public sealed class SecretKeyCommandTests : IDisposable
         var result = Run();
 
         Assert.Equal(0, result.Code);
-        _ = new SecretProtector(result.Out.Trim()); // 32 バイトの Base64 として受け付けられる
+        _ = new CoreSecretProtector(result.Out.Trim()); // 32 バイトの Base64 として受け付けられる
         Assert.False(File.Exists(LocalFile));
     }
 
@@ -50,9 +50,9 @@ public sealed class SecretKeyCommandTests : IDisposable
 
         Assert.Equal(0, result.Code);
         var key = KeyInFile();
-        _ = new SecretProtector(key!);
+        _ = new CoreSecretProtector(key!);
         Assert.DoesNotContain(key!, result.Out);   // ログに残さない
-        Assert.Contains("Back it up", result.Out); // 控えを促す（コンソールへ出す文字列は英語）
+        Assert.Contains("back it up", result.Out, StringComparison.OrdinalIgnoreCase); // 控えを促す（コンソールへ出す文字列は英語。Core.Security の文面）
         Assert.DoesNotContain(Directory.GetFiles(_dir), f => f.EndsWith(".tmp", StringComparison.Ordinal));
     }
 
