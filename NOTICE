@@ -11,48 +11,48 @@ SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-PMC-Commercial
 
 名称 / バージョン / ライセンス / 入手元
 
-  Microsoft.Data.Sqlite 10.0.13 / MIT / https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.13
+  Microsoft.Data.Sqlite 11.0.0 / MIT / https://www.nuget.org/packages/Microsoft.Data.Sqlite/11.0.0
     （Apache-2.0 の SQLitePCLRaw と、パブリックドメインの SQLite を推移的に伴う。
       Questionnaire の NOTICE と同じ依存。参照日 2026-10-12）
 
-  Dapper 2.1.89 / Apache-2.0 / https://www.nuget.org/packages/Dapper
+  Dapper 2.1.100 / Apache-2.0 / https://www.nuget.org/packages/Dapper
   FluentMigrator 8.0.1 / Apache-2.0 / https://www.nuget.org/packages/FluentMigrator
   FluentMigrator.Runner.Core 8.0.1 / Apache-2.0
   FluentMigrator.Runner.SqlServer 8.0.1 / Apache-2.0
   FluentMigrator.Runner.Postgres 8.0.1 / Apache-2.0
   FluentMigrator.Runner.MySql 8.0.1 / Apache-2.0
   FluentMigrator.Runner.SQLite 8.0.1 / Apache-2.0
-  Microsoft.Data.SqlClient 7.1.1 / MIT / https://www.nuget.org/packages/Microsoft.Data.SqlClient
-  Microsoft.Data.SqlClient.SNI.runtime 7.1.0 / Microsoft Software License Terms（MICROSOFT.DATA.SQLCLIENT.SNI LIBRARY。**MIT・BSD・Apache-2.0 ではない独自の許諾**） / https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime/7.1.0
+  Microsoft.Data.SqlClient 8.0.0 / MIT / https://www.nuget.org/packages/Microsoft.Data.SqlClient
+  Microsoft.Data.SqlClient.SNI.runtime 8.0.0 / Microsoft Software License Terms（MICROSOFT.DATA.SQLCLIENT.SNI LIBRARY。**MIT・BSD・Apache-2.0 ではない独自の許諾**） / https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime/8.0.0
     （Microsoft.Data.SqlClient が推移的に伴う、Windows 向けのネイティブ SNI。パッケージ内の LICENSE.txt、参照日 2026-10-20。
       **再頒布の条件**: アプリの一部としてのみ頒布する（単体で頒布しない）／頒布先に、逆コンパイルの禁止・著作権表示の保全・
       単体での再配布の禁止・保証の否認・責任の制限・輸出規制の遵守など、この許諾と同程度に守る条件へ同意させる／
       アプリの頒布・利用に関する請求から Microsoft を補償する（改変していない SNI だけに基づく請求を除く）。
       **2026-10-20 の決定**: 条件を明記したうえで許容し、「依存は寛容ライセンスに限る」の例外として扱う。
       上の条件は、LICENSING.md（例外の節）と LICENSE-COMMERCIAL.md（頒布先に守っていただく条件）へ反映した）
-  Npgsql 10.0.3 / PostgreSQL License（BSD 系の寛容ライセンス） / https://www.nuget.org/packages/Npgsql
-  MySqlConnector 2.6.2 / MIT / https://www.nuget.org/packages/MySqlConnector
-  System.Security.Cryptography.Pkcs 10.0.13 / MIT / https://www.nuget.org/packages/System.Security.Cryptography.Pkcs
-    （推移的依存の脆弱性 GHSA-846f-f764-76mx を避けるための直接参照。参照日 2026-10-14）
-  VehicleVision.PleasanterTools.Core.Data 0.3.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
+  Npgsql 11.0.0 / PostgreSQL License（BSD 系の寛容ライセンス） / https://www.nuget.org/packages/Npgsql
+  MySqlConnector 3.0.0 / MIT / https://www.nuget.org/packages/MySqlConnector
+  System.Security.Cryptography.Pkcs 10.0.15 / MIT / https://www.nuget.org/packages/System.Security.Cryptography.Pkcs
+    （推移的に届く。0.4.0 への追随（Issue #260）で、直接参照は無く、Core.* と ITfoxtec が伴う 10.0.15 で足りる。参照日 2026-11-29）
+  VehicleVision.PleasanterTools.Core.Data 0.4.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
     （DB の基盤。接続・DbTime・マイグレーションと排他・SqlDialect の汎用部分。Dapper・FluentMigrator.Runner.Core・4 方言のランナー（SQL Server・PostgreSQL・MySQL・SQLite）・Microsoft.Data.SqlClient・Microsoft.Data.Sqlite・MySqlConnector・Npgsql は、これが推移的に伴う。IBM Db2・Firebird のドライバは伴わない）
-  VehicleVision.PleasanterTools.Core.Mail 0.3.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
+  VehicleVision.PleasanterTools.Core.Mail 0.4.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
     （メール送信の部品。MailKit・MimeKit・AWSSDK.SimpleEmailV2・Azure.Communication.Email・Azure.Identity などは、これが推移的に伴う）
-  VehicleVision.PleasanterTools.Core.Web 0.3.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
+  VehicleVision.PleasanterTools.Core.Web 0.4.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
     （Web 層の部品。Pleasanter のログインの本人確認（PleasanterSessionVerifier）。ASP.NET Core の共有フレームワークだけを使い、NuGet の依存を伴わない）
   VehicleVision.PleasanterTools.DotNetClient 0.5.0 / LGPL-3.0-or-later OR AGPL-3.0-or-later OR 商用（LicenseRef-PMC-Commercial）の 3 層（自社） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.DotNetClient
     （Pleasanter の標準 Web API クライアント。レコードの取得・CalDAV の書き込み（`CalendarFeed.Pleasanter` の `PleasanterGateway`）が使う。NuGet では PackageLicenseFile で LICENSING.md を表示し、SPDX の式は持たない。
       推移的な依存は、自社の VehicleVision.PleasanterTools.Core.Contracts 0.2.0 だけ（0.5.0 から。上の Core.* と同じく自社の共通部品）。本リポジトリ（AGPL ＋ 商用のデュアル）の A（AGPL）では DotNetClient も AGPL で、B（商用）では組み込まれた DotNetClient を商用ライセンスに含める。
       VehicleVision.PleasanterTools の各ツールが組み込む場合は、呼び出し元と一体として扱う（LICENSING.md の「例外: 当社の共通部品 DotNetClient」。2026-11-04 の決定）。
       LGPL・COPYING は別に同梱しない（一体として扱うため）。参照日 2026-11-04）
-  MailKit 4.18.1 / MIT / https://github.com/jstedfast/MailKit
+  MailKit 5.0.0 / MIT / https://github.com/jstedfast/MailKit
     （招待メールの送信。Questionnaire の NOTICE と同じ依存・同じ版。**認証付きリレーの 587 番は Azure でブロックされない**ので、
       これ 1 本で SendGrid・Amazon SES・Azure Communication Services・Microsoft 365 へ送れる。参照日 2026-10-14）
-  MimeKit 4.18.1 / MIT / https://github.com/jstedfast/MimeKit
+  MimeKit 5.0.0 / MIT / https://github.com/jstedfast/MimeKit
     （MailKit が推移的に伴う。メールの組み立て）
-  BouncyCastle.Cryptography 2.6.2 / MIT / https://github.com/bcgit/bc-csharp
+  BouncyCastle.Cryptography 2.7.0 / MIT / https://github.com/bcgit/bc-csharp
     （MimeKit が推移的に伴う）
-  AWSSDK.SimpleEmailV2 4.0.106.4 / Apache-2.0 / https://github.com/aws/aws-sdk-net
+  AWSSDK.SimpleEmailV2 4.1.1 / Apache-2.0 / https://github.com/aws/aws-sdk-net
     （Amazon SES の送信経路。**IAM ロールで通るので、保管する秘密が 0 になる**。Questionnaire と同じ版）
   Azure.Communication.Email 1.1.0 / MIT / https://github.com/Azure/azure-sdk-for-net
     （Azure Communication Services の送信経路。**マネージド ID で通る**）
@@ -65,12 +65,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-PMC-Commercial
       テストプロジェクトは 10.0.13 を明示している）
   Otp.NET 1.4.1 / MIT / https://github.com/kspearrin/Otp.NET
     （管理者の TOTP（RFC 6238）。Questionnaire の NOTICE と同じ依存・同じ版。参照日 2026-10-13）
-  Microsoft.Extensions.Configuration 10.0.13 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Configuration/10.0.13
-  Microsoft.Extensions.Configuration.Abstractions 10.0.13 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Abstractions/10.0.13
-  Microsoft.Extensions.Logging.Abstractions 10.0.13 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/10.0.13
+  Microsoft.Extensions.Configuration 10.0.15 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Configuration/10.0.15
+  Microsoft.Extensions.Configuration.Abstractions 11.0.0 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Abstractions/11.0.0
+  Microsoft.Extensions.Logging.Abstractions 11.0.0 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/11.0.0
   System.Security.Cryptography.Xml 11.0.0 / MIT / https://www.nuget.org/packages/System.Security.Cryptography.Xml/11.0.0
     （ITfoxtec.Identity.Saml2 が使う署名検証。**直接参照して版を固定している**。参照日 2026-10-15）
-  Microsoft.Extensions.DependencyInjection 10.0.13 / MIT
+  Microsoft.Extensions.DependencyInjection 11.0.0 / MIT
     （Dapper 以下は Questionnaire の NOTICE と同じ依存・同じ版。参照日 2026-10-12）
 
 テストのみ（配布物に含まれない）
