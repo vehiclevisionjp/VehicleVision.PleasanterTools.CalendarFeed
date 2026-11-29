@@ -15,15 +15,19 @@
   <ItemGroup>
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Core\VehicleVision.PleasanterTools.CalendarFeed.Core.csproj" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Data\VehicleVision.PleasanterTools.CalendarFeed.Data.csproj" />
-    <PackageReference Include="VehicleVision.PleasanterTools.Core.Mail" Version="0.4.0" />
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Mail" Version="0.5.0" />
+    <!-- 秘密の暗号化・鍵ファイルの書き出し（Issue #262）。Core.Web も推移的に伴う -->
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Security" Version="0.5.0" />
     <!-- Pleasanter のログインの本人確認（PleasanterSessionVerifier）。AtomFeed・Questionnaire と共通の部品 -->
-    <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.4.0" />
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.5.0" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- DB の基盤は Core.Data（NuGet）へ集約した。名前空間を暗黙に使えるようにする -->
     <Using Include="VehicleVision.PleasanterTools.Core.Data" />
+    <!-- Core.Web 0.5.0 が同名の SharedRateLimiter を持つため、本アプリの型を別名で明示する（Program.cs の using との曖昧さを避ける） -->
+    <Using Include="VehicleVision.PleasanterTools.CalendarFeed.Web.Services.SharedRateLimiter" Alias="SharedRateLimiter" />
   </ItemGroup>
 
 </Project>
