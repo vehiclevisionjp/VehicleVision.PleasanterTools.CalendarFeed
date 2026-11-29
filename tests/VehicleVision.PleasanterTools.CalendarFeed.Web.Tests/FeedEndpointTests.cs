@@ -57,7 +57,7 @@ internal sealed class TestApp : IDisposable
         _ownsDb = existingDb is null;
         _db = existingDb ?? Path.Combine(Path.GetTempPath(), $"calendarfeed-{Guid.NewGuid():N}.db");
         DbPath = _db;
-        SecretKeyValue = secretKeyValue ?? SecretProtector.GenerateKey();
+        SecretKeyValue = secretKeyValue ?? CoreSecretProtector.GenerateKey();
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

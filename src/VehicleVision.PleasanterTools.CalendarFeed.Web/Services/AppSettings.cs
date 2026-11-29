@@ -41,7 +41,7 @@ public static class AppSettings
 
     /// <summary>秘密の鍵から <see cref="ISecretProtector"/> を作る。未設定なら、使おうとしたときに止まる実装を返す。</summary>
     public static ISecretProtector ReadSecretProtector(IConfiguration configuration) =>
-        Text(configuration, SecretKey) is { } key ? new SecretProtector(key) : new UnconfiguredSecretProtector();
+        Text(configuration, SecretKey) is { } key ? new CoreSecretProtector(key) : new UnconfiguredSecretProtector();
 
     /// <summary>
     /// 転送ヘッダ（<c>X-Forwarded-*</c>）を信頼するプロキシのネットワーク（カンマ区切りの CIDR）を読む。
