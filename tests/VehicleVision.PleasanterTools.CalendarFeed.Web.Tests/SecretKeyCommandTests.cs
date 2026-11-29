@@ -52,7 +52,7 @@ public sealed class SecretKeyCommandTests : IDisposable
         var key = KeyInFile();
         _ = new SecretProtector(key!);
         Assert.DoesNotContain(key!, result.Out);   // ログに残さない
-        Assert.Contains("Back it up", result.Out); // 控えを促す（コンソールへ出す文字列は英語）
+        Assert.Contains("back it up", result.Out, StringComparison.OrdinalIgnoreCase); // 控えを促す（コンソールへ出す文字列は英語。Core.Security の文面）
         Assert.DoesNotContain(Directory.GetFiles(_dir), f => f.EndsWith(".tmp", StringComparison.Ordinal));
     }
 
