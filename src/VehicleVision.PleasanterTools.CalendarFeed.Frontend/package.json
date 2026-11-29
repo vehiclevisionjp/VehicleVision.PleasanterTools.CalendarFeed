@@ -4,14 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "svelte-check --tsconfig ./tsconfig.json && vite build",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "build": "svelte-check --tsgo --tsconfig ./tsconfig.json && vite build",
+    "check": "svelte-check --tsgo --tsconfig ./tsconfig.json",
     "lint:ts": "eslint .",
     "test": "vitest run"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.2",
     "@types/qrcode": "^1.5.6",
+    "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.16.0",
     "eslint-plugin-svelte": "3.24.1",
     "sass": "1.108.2",

@@ -102,6 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-PMC-Commercial
     （2 要素の登録の QR コードをブラウザの中で描く）
   （ビルド・試験のみ。配布物の JavaScript には含まれない。参照日 2026-10-15）
   typescript 6.0.3 / Apache-2.0 / https://www.npmjs.com/package/typescript
+  typescript 7.0.2（別名 @typescript/native。svelte-check --tsgo 用）/ Apache-2.0 / https://www.npmjs.com/package/typescript
   eslint 10.16.0 / MIT / https://www.npmjs.com/package/eslint
   typescript-eslint 8.74.0 / MIT / https://www.npmjs.com/package/typescript-eslint
   eslint-plugin-svelte 3.24.1 / MIT / https://www.npmjs.com/package/eslint-plugin-svelte
