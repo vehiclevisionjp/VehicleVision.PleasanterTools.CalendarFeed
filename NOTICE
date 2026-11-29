@@ -68,7 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-PMC-Commercial
   Microsoft.Extensions.Configuration 10.0.15 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Configuration/10.0.15
   Microsoft.Extensions.Configuration.Abstractions 11.0.0 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Abstractions/11.0.0
   Microsoft.Extensions.Logging.Abstractions 11.0.0 / MIT / https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/11.0.0
-  System.Security.Cryptography.Xml 10.0.15 / MIT / https://www.nuget.org/packages/System.Security.Cryptography.Xml/10.0.13
+  System.Security.Cryptography.Xml 11.0.0 / MIT / https://www.nuget.org/packages/System.Security.Cryptography.Xml/11.0.0
     （ITfoxtec.Identity.Saml2 が使う署名検証。**直接参照して版を固定している**。参照日 2026-10-15）
   Microsoft.Extensions.DependencyInjection 11.0.0 / MIT
     （Dapper 以下は Questionnaire の NOTICE と同じ依存・同じ版。参照日 2026-10-12）
@@ -83,9 +83,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-PMC-Commercial
 
 管理画面（Svelte。src/VehicleVision.PleasanterTools.CalendarFeed.Frontend）の依存 — npm。参照日 2026-10-14。いずれも寛容ライセンス（Questionnaire の Frontend と同じ版）
 
-  svelte 5.59.1 / MIT / https://github.com/sveltejs/svelte
+  svelte 5.59.2 / MIT / https://github.com/sveltejs/svelte
   @sveltejs/vite-plugin-svelte 7.3.2 / MIT / https://github.com/sveltejs/vite-plugin-svelte
-  vite 8.3.8 / MIT / https://github.com/vitejs/vite
+  vite 8.4.0 / MIT / https://github.com/vitejs/vite
   sass 1.108.2 / MIT / https://github.com/sass/dart-sass
   qrcode 1.5.4 / MIT / https://github.com/soldair/node-qrcode
 
@@ -102,11 +102,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-PMC-Commercial
     （2 要素の登録の QR コードをブラウザの中で描く）
   （ビルド・試験のみ。配布物の JavaScript には含まれない。参照日 2026-10-15）
   typescript 6.0.3 / Apache-2.0 / https://www.npmjs.com/package/typescript
-  eslint 10.15.0 / MIT / https://www.npmjs.com/package/eslint
+  typescript 7.0.2（別名 @typescript/native。svelte-check --tsgo 用）/ Apache-2.0 / https://www.npmjs.com/package/typescript
+  eslint 10.16.0 / MIT / https://www.npmjs.com/package/eslint
   typescript-eslint 8.74.0 / MIT / https://www.npmjs.com/package/typescript-eslint
   eslint-plugin-svelte 3.24.1 / MIT / https://www.npmjs.com/package/eslint-plugin-svelte
   @types/qrcode 1.5.6 / MIT（DefinitelyTyped） / https://www.npmjs.com/package/@types/qrcode
-  （svelte-check 4.7.8 / MIT、vitest 5.1.1 / MIT）
+  （svelte-check 4.7.8 / MIT、vitest 5.1.2 / MIT）
 
 開発専用（スクリーンショットを撮る。配布物に含まれない）
 
