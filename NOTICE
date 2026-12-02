@@ -34,13 +34,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-PMC-Commercial
   MySqlConnector 3.0.0 / MIT / https://www.nuget.org/packages/MySqlConnector
   System.Security.Cryptography.Pkcs 10.0.15 / MIT / https://www.nuget.org/packages/System.Security.Cryptography.Pkcs
     （推移的に届く。0.4.0 への追随（Issue #260）で、直接参照は無く、Core.* と ITfoxtec が伴う 10.0.15 で足りる。参照日 2026-11-29）
-  VehicleVision.PleasanterTools.Core.Data 0.5.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
+  VehicleVision.PleasanterTools.Core.Data 0.6.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
     （DB の基盤。接続・DbTime・マイグレーションと排他・SqlDialect の汎用部分。Dapper・FluentMigrator.Runner.Core・4 方言のランナー（SQL Server・PostgreSQL・MySQL・SQLite）・Microsoft.Data.SqlClient・Microsoft.Data.Sqlite・MySqlConnector・Npgsql は、これが推移的に伴う。IBM Db2・Firebird のドライバは伴わない）
-  VehicleVision.PleasanterTools.Core.Mail 0.5.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
+  VehicleVision.PleasanterTools.Core.Mail 0.6.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
     （メール送信の部品。MailKit・MimeKit・AWSSDK.SimpleEmailV2・Azure.Communication.Email・Azure.Identity などは、これが推移的に伴う）
-  VehicleVision.PleasanterTools.Core.Web 0.5.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
+  VehicleVision.PleasanterTools.Core.Web 0.6.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
     （Web 層の部品。Pleasanter のログインの本人確認（PleasanterSessionVerifier）。ASP.NET Core の共有フレームワークだけを使い、NuGet の依存を伴わない）
-  VehicleVision.PleasanterTools.Core.Security 0.5.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
+  VehicleVision.PleasanterTools.Core.Security 0.6.0 / AGPL-3.0-or-later または商用（自社。Core リポジトリ） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Core
     （暗号化の部品。秘密の AES-256-GCM による暗号化と、鍵ファイルの書き出し。Core.Web 0.5.0 も推移的に伴い、本アプリも直接参照する（Issue #262）。NuGet の依存は無い。Core#234）
   VehicleVision.PleasanterTools.DotNetClient 0.5.0 / LGPL-3.0-or-later OR AGPL-3.0-or-later OR 商用（LicenseRef-PMC-Commercial）の 3 層（自社） / https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.DotNetClient
     （Pleasanter の標準 Web API クライアント。レコードの取得・CalDAV の書き込み（`CalendarFeed.Pleasanter` の `PleasanterGateway`）が使う。NuGet では PackageLicenseFile で LICENSING.md を表示し、SPDX の式は持たない。
