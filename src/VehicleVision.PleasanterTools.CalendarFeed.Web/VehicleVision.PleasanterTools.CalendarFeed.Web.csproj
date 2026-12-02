@@ -15,11 +15,11 @@
   <ItemGroup>
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Core\VehicleVision.PleasanterTools.CalendarFeed.Core.csproj" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Data\VehicleVision.PleasanterTools.CalendarFeed.Data.csproj" />
-    <PackageReference Include="VehicleVision.PleasanterTools.Core.Mail" Version="0.5.0" />
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Mail" Version="0.6.0" />
     <!-- 秘密の暗号化・鍵ファイルの書き出し（Issue #262）。Core.Web も推移的に伴う -->
-    <PackageReference Include="VehicleVision.PleasanterTools.Core.Security" Version="0.5.0" />
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Security" Version="0.6.0" />
     <!-- Pleasanter のログインの本人確認（PleasanterSessionVerifier）。AtomFeed・Questionnaire と共通の部品 -->
-    <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.5.0" />
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.6.0" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter.csproj" />
   </ItemGroup>
 
