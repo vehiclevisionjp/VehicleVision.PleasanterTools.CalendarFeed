@@ -11,6 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 推移依存が揃うまで、CVE-2026-128145 の修正版を指定する。 -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="VehicleVision.PleasanterTools.CalendarFeed.Core.Tests" />
   </ItemGroup>
 
