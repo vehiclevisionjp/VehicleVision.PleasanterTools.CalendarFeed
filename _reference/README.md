@@ -7,7 +7,7 @@ Pleasanter 本体（GNU AGPL v3）は **AI の事実確認専用**。Git では�
 - 取得元: <https://github.com/Implem/Implem.Pleasanter>
 - 取得 branch: `main`（リリース前の変更を含む）
 - 本アプリのデュアルライセンス（AGPL-3.0-or-later OR 商用）は変更しない。
-  本体のコードを取り込まないことが商用提供の前提（[`LICENSING.md`](../LICENSING.md)）
+  本体のコードを組み込まないことが商用提供の前提（[`LICENSING.md`](../LICENSING.md)）
 
 ## 厳守事項
 
@@ -65,10 +65,5 @@ git -C _reference/Implem.Pleasanter log -1 --format='%H %ad' --date=short
 
 ## 移行の根拠
 
-承認済み Template コミット `3312f003fbe9827090e20bc643800824bdf30e22` の
-[配布手順][distribution]（2026-10-27 参照）と
-vehiclevisionjp/VehicleVision.PleasanterTools.Template#61・
-vehiclevisionjp/VehicleVision.PleasanterTools.Template#63 に基づく。
+共有用の配布手順（2026-10-27 参照）で承認された方式に基づく。
 実際の本体ソースの挙動・API 仕様を今回新たに検証したという意味ではない。
-
-[distribution]: https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.Template/blob/3312f003fbe9827090e20bc643800824bdf30e22/_documents/参照ソースのオンデマンド取得への配布手順.md

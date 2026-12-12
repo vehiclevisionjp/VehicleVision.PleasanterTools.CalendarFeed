@@ -9,7 +9,7 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Core.Tests;
 [Collection(TestDatabases.CollectionName)]
 public sealed class FeedUpdateStoreTests : IDisposable
 {
-    private static readonly string TestKey = SecretProtector.GenerateKey();
+    private static readonly string TestKey = CoreSecretProtector.GenerateKey();
     private readonly string _sqlitePath = Path.Combine(Path.GetTempPath(), $"calendarfeed-feedupd-{Guid.NewGuid():N}.db");
 
     public void Dispose()
@@ -28,7 +28,7 @@ public sealed class FeedUpdateStoreTests : IDisposable
             await connection.ExecuteAsync(SqlDialect.Format(provider, "DELETE FROM [Feeds]"));
         }
 
-        return new FeedStore(factory, new SecretProtector(TestKey));
+        return new FeedStore(factory, new CoreSecretProtector(TestKey));
     }
 
     [Theory]

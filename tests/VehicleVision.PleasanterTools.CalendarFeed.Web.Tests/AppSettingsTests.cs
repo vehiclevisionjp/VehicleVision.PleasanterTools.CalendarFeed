@@ -254,7 +254,7 @@ public sealed class AppSettingsTests : IDisposable
         try
         {
             // 別の鍵で開き直す（鍵を失った・変えた）
-            using var second = new TestApp(globalApiKey: false, existingDb: db, secretKeyValue: SecretProtector.GenerateKey(), setUpAdmin: false);
+            using var second = new TestApp(globalApiKey: false, existingDb: db, secretKeyValue: CoreSecretProtector.GenerateKey(), setUpAdmin: false);
             Assert.Null(second.Service<RuntimeSettings>().Current.Pleasanter.ApiKey);
         }
         finally

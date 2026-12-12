@@ -2,8 +2,8 @@
 
   <ItemGroup>
     <!-- 管理画面の SAML 2.0 ログイン（Questionnaire と同じ依存・同じ版）。BSD-3-Clause -->
-    <PackageReference Include="ITfoxtec.Identity.Saml2" Version="4.21.0" />
-    <PackageReference Include="ITfoxtec.Identity.Saml2.MvcCore" Version="4.21.0" />
+    <PackageReference Include="ITfoxtec.Identity.Saml2" Version="4.22.3" />
+    <PackageReference Include="ITfoxtec.Identity.Saml2.MvcCore" Version="4.22.3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -15,15 +15,19 @@
   <ItemGroup>
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Core\VehicleVision.PleasanterTools.CalendarFeed.Core.csproj" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Data\VehicleVision.PleasanterTools.CalendarFeed.Data.csproj" />
-    <PackageReference Include="VehicleVision.PleasanterTools.Core.Mail" Version="0.1.1" />
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Mail" Version="0.6.0" />
+    <!-- 秘密の暗号化・鍵ファイルの書き出し（Issue #262）。Core.Web も推移的に伴う -->
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Security" Version="0.6.0" />
     <!-- Pleasanter のログインの本人確認（PleasanterSessionVerifier）。AtomFeed・Questionnaire と共通の部品 -->
-    <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.1.1" />
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.6.0" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- DB の基盤は Core.Data（NuGet）へ集約した。名前空間を暗黙に使えるようにする -->
     <Using Include="VehicleVision.PleasanterTools.Core.Data" />
+    <!-- Core.Web 0.5.0 が同名の SharedRateLimiter を持つため、本アプリの型を別名で明示する（Program.cs の using との曖昧さを避ける） -->
+    <Using Include="VehicleVision.PleasanterTools.CalendarFeed.Web.Services.SharedRateLimiter" Alias="SharedRateLimiter" />
   </ItemGroup>
 
 </Project>

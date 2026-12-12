@@ -23,7 +23,7 @@ public interface IAppSettingsProvider
     /// <summary>いまの設定（短い間キャッシュする）。</summary>
     Task<AppSettingsSnapshot> GetAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>キャッシュを使わずに読み直す（他のインスタンスの保存を取り込む）。</summary>
+    /// <summary>キャッシュを使わずに読み直す（他のインスタンスの保存を反映する）。</summary>
     Task<AppSettingsSnapshot> ReloadAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class AppSettingsProvider(
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CacheEntry? _cache;
 
-    private static string ContextOf(string key) => $"calendarfeed:setting:{key}";
+    private static string ContextOf(string key) => SecretContexts.AppSetting(key);
 
     /// <summary>
     /// 起動直後（DB を読む前）の設定。外部設定と既定値だけ。

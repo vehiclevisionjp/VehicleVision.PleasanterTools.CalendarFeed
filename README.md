@@ -3,7 +3,8 @@
 **Pleasanter のレコードを iCalendar（RFC 5545）の購読フィードとして公開するラッパー。**
 
 Outlook / Google カレンダー / Apple カレンダーの「URL から購読」で、Pleasanter のサイト
-（記録テーブル・期限付きテーブルなど）を予定として表示できる。**読み取り専用。**
+（記録テーブル・期限付きテーブルなど）を予定として表示できる。**購読フィードは読み取り専用。**
+任意で、カレンダーアプリから直接つなぐ CalDAV（予定の作成・更新・削除を含む。**既定は無効**）も使える。
 標準 Web API を使う独立したアプリで、Pleasanter 本体は改造しない。
 
 設計は [`_documents/アーキテクチャ方針.md`](_documents/アーキテクチャ方針.md)（**未確定事項は 8 章、残作業は 9 章**）。
@@ -15,7 +16,18 @@ Outlook / Google カレンダー / Apple カレンダーの「URL から購読�
 
 **v0.x（1.0.0 未満は互換を保証しない）。** 購読エンドポイント・**管理画面（Svelte。7 言語）**・管理 API・**管理者の認証と管理**
 （パスワード ＋ TOTP、5 つの役割、招待メール、端末の管理、監査ログ）・**アプリケーション設定の画面編集**・**SAML 2.0 / Pleasanter のログイン（任意）**・
-**取得失敗のメール通知（任意）**・複数台での運用が動く。機能の一覧は [`_documents/機能一覧.md`](_documents/機能一覧.md)。
+**取得失敗のメール通知（任意）**・**CalDAV（任意。既定は無効）**・複数台での運用が動く。機能の一覧は [`_documents/機能一覧.md`](_documents/機能一覧.md)。
+
+## 破壊的変更（0.1.x から更新する場合）
+
+- 検証用の環境変数 `PLEASANTER_ALLOW_INSECURE_HTTP` を `VVPT_PLEASANTER_ALLOW_INSECURE_HTTP` へ改名した。
+  **旧名は検出も受け付けもしない**（旧名だけの環境では新名が未設定として扱われる）。設定している環境は書き換える
+  （本番では有効にしない設定）。試験用スクリプトの `PLEASANTER_BASE_URL`・`PLEASANTER_API_KEY` も
+  `VVPT_PLEASANTER_BASE_URL`・`VVPT_PLEASANTER_API_KEY` へ改名した
+- `--migrate` / `--migrate-status`: DB の待機期限切れの終了コードが 2 から 1 になり、出力に `[OK]`・`[ERROR]` の接頭辞が付き、
+  進行表示は標準エラーへ移った。`--wait-for-db` は `N`・`=N`・`:N` の 3 書式を受ける
+
+対応表・直し方・影響は [`_documents/導入-更新運用手順書.md`](_documents/導入-更新運用手順書.md) の「6. 更新とロールバック」を参照。
 
 ## 使い方
 
@@ -95,7 +107,7 @@ cd src/VehicleVision.PleasanterTools.CalendarFeed.Frontend
 npm ci && npm test && npm run build
 ```
 
-管理画面の画面の写しは
+管理画面のスクリーンショットは
 [`_documents/管理画面-画面の写し一覧.md`](_documents/管理画面-画面の写し一覧.md)（[`tools/screenshots`](tools/screenshots/README.md) で撮り直せる）。
 
 **実機（Pleasanter・Keycloak）での通し**は CI の「端から端まで通す試験」（`.github/workflows/e2e.yml`）で回す。手元でも
@@ -115,11 +127,11 @@ Pleasanter 本体は開発・CI の依存ではなく、AI の事実確認時だ
 | [`_documents/導入-更新運用手順書.md`](_documents/導入-更新運用手順書.md) | 導入・日常運用・更新・困ったとき（鍵を失ったとき、プロキシのログ） |
 | [`_documents/機能一覧.md`](_documents/機能一覧.md) | 機能・方式・設定・関連 Issue |
 | [`_documents/実機検証結果.md`](_documents/実機検証結果.md) | 実機（Pleasanter・Keycloak）で確かめた挙動 |
-| [`_documents/管理画面-画面の写し一覧.md`](_documents/管理画面-画面の写し一覧.md) | 管理画面の画面の写し |
+| [`_documents/管理画面-画面の写し一覧.md`](_documents/管理画面-画面の写し一覧.md) | 管理画面のスクリーンショット |
 | `_reference/Implem.Pleasanter` | Pleasanter 本体（**AGPL v3 / 参照専用・非追跡・必要時取得**）。[README](_reference/README.md) |
 | [`.github/copilot-instructions.md`](.github/copilot-instructions.md) | 開発規約（単一の参照元）。Claude Code は [`CLAUDE.md`](CLAUDE.md) から辿る |
 
-**Pleasanter 本体（AGPL v3）のコードは取り込まない。** 依存 OSS は寛容ライセンスに限定する（[`NOTICE`](NOTICE)）。
+**Pleasanter 本体（AGPL v3）のコードは組み込まない。** 依存 OSS は寛容ライセンスに限定する（[`NOTICE`](NOTICE)）。
 
 ## ライセンス
 

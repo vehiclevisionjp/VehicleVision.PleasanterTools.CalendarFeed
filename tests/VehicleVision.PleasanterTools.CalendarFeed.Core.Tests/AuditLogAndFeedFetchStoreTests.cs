@@ -10,7 +10,7 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Core.Tests;
 [Collection(TestDatabases.CollectionName)]
 public sealed class AuditLogAndFeedFetchStoreTests : IDisposable
 {
-    private static readonly string TestKey = SecretProtector.GenerateKey();
+    private static readonly string TestKey = CoreSecretProtector.GenerateKey();
     private static readonly DateTimeOffset Now = new(2026, 10, 13, 9, 0, 0, TimeSpan.Zero);
     private readonly string _sqlitePath = Path.Combine(Path.GetTempPath(), $"calendarfeed-auditfetch-{Guid.NewGuid():N}.db");
 
@@ -30,7 +30,7 @@ public sealed class AuditLogAndFeedFetchStoreTests : IDisposable
             await connection.ExecuteAsync(SqlDialect.Format(provider, "DELETE FROM [Feeds]"));
         }
 
-        return new FeedStore(factory, new SecretProtector(TestKey));
+        return new FeedStore(factory, new CoreSecretProtector(TestKey));
     }
 
     [Theory]

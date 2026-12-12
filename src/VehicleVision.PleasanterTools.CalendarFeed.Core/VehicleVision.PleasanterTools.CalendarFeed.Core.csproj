@@ -3,6 +3,8 @@
   <ItemGroup>
     <!-- TOTP（RFC 6238）。MIT。自前で書かない。Questionnaire と同じ版 -->
     <PackageReference Include="Otp.NET" Version="1.4.1" />
+    <!-- 秘密の暗号化（AES-256-GCM）。自前の SecretProtector は削除した（Issue #262） -->
+    <PackageReference Include="VehicleVision.PleasanterTools.Core.Security" Version="0.6.0" />
   </ItemGroup>
 
 </Project>

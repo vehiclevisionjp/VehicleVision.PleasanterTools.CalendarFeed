@@ -41,3 +41,6 @@ _reference/Implem.Pleasanter/
 
 ## git worktree の作業ツリー置き場（ブランチ運用方針.md）
 .worktrees/
+
+# svelte-check の一時出力
+.svelte-check/

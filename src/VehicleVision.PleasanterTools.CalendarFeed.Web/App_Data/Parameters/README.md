@@ -44,7 +44,7 @@
 `Authentication.local.json` が書きやすい。
 （以前の「正式名のキーを `Service.json` などへそのまま書く」書き方も、そのまま効く。）
 
-> **環境変数で指定できる設定は、すべてファイルでも指定できる**（新しい設定を足すときは、ファイルのキーへの写しも足す。`FileBackedSettingsTests` が突き合わせる。
+> **環境変数で指定できる設定は、すべてファイルでも指定できる**（新しい設定を足すときは、ファイルのキーへのコピーも足す。`FileBackedSettingsTests` が突き合わせる。
 > ファイルで指定しないのは、置き場そのもの `CALENDARFEED_PARAMETERS_DIRECTORY` と、読んだ結果の記録だけ）。
 
 **画面から編集しない設定（起動に要る、またはインスタンスごとの設定）**は、これまでどおりファイル／環境変数だけ:
@@ -122,13 +122,13 @@ dotnet run --project src/VehicleVision.PleasanterTools.CalendarFeed.Web -- --gen
 ## ファイルと環境変数
 
 ファイルのキーは Pleasanter 本体に合わせた短い名前で、環境変数は `CALENDARFEED_*`。
-**読み込み時に下表のとおり写している**ので、どちらで書いても効く。
+**読み込み時に下表のとおりコピーしている**ので、どちらで書いても効く。
 
 | ファイル | キー | 環境変数 | 内容 |
 | --- | --- | --- | --- |
 | `Service.json` | `TimeZoneDefault` | `CALENDARFEED_TIMEZONE_DEFAULT` | 既定のタイムゾーン（既定 `Asia/Tokyo`） |
 | `Service.json` | `PublicBaseUrl` | `CALENDARFEED_PUBLIC_BASEURL` | 本アプリの公開 URL（購読 URL の基点） |
-| `Pleasanter.json` | `BaseUrl` | `CALENDARFEED_PLEASANTER_BASEURL` | 接続先 Pleasanter の URL |
+| `Pleasanter.json` | `BaseUrl` | `CALENDARFEED_PLEASANTER_BASEURL` | 接続先 Pleasanter の URL。**https のみ（ループバックだけ http 可）。資格情報・クエリ・フラグメントは不可**（API キーを本文で送るため。守らないと取得が失敗する） |
 | `Pleasanter.json` | `ApiKey` | `CALENDARFEED_PLEASANTER_APIKEY` | API キー。**実値は書かない** |
 | `Pleasanter.json` | `ApiVersion` | `CALENDARFEED_PLEASANTER_APIVERSION` | API バージョン（既定 1.1。読めない値は既定へ） |
 | `Pleasanter.json` | `TimeoutSeconds` | `CALENDARFEED_PLEASANTER_TIMEOUTSECONDS` | 呼び出しのタイムアウト（既定 30） |
