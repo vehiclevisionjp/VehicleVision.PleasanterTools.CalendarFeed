@@ -30,6 +30,12 @@ internal sealed class FakePleasanterSso : HttpMessageHandler
     /// <summary>cookie で呼ぶ <c>/api/users/get</c> に、利用者の API 利用の禁止（403）を返すか。</summary>
     public bool ApiForbidden { get; set; }
 
+    /// <summary>cookie で呼ぶ <c>/api/users/get</c> の本人行から <c>TenantId</c> を外すか（想定外の形）。</summary>
+    public bool OmitTenantId { get; set; }
+
+    /// <summary>cookie で呼ぶ <c>/api/groups/get</c> に 403 を返すか。</summary>
+    public bool GroupsForbidden { get; set; }
+
     /// <summary>この状態を返す（<c>null</c> なら本物らしく答える）。</summary>
     public HttpStatusCode? Fail { get; set; }
 
@@ -72,7 +78,13 @@ internal sealed class FakePleasanterSso : HttpMessageHandler
                 return Business(401, null);
             }
 
-            return ApiForbidden ? Business(403, null, HttpStatusCode.Forbidden) : Ok(UserJson(sessionUser));
+            if (ApiForbidden)
+            {
+                return Business(403, null);
+            }
+
+            var row = UserJson(sessionUser);
+            return Ok(OmitTenantId ? row.Replace($"\"TenantId\": {sessionUser.TenantId}, ", string.Empty, StringComparison.Ordinal) : row);
         }
 
         if (path == "/api/sessions/set")
@@ -91,6 +103,23 @@ internal sealed class FakePleasanterSso : HttpMessageHandler
             return Users.TryGetValue(id, out var user) ? Ok(UserJson(user)) : Ok(null, null, empty: true);
         }
 
+        if (path == "/api/groups/get")
+        {
+            // 本人の cookie で、所属するグループを聞く（SessionLink の所属の取得。GroupMembers に本人の ID）
+            if (sessionUser is null)
+            {
+                return Business(401, null);
+            }
+
+            if (GroupsForbidden)
+            {
+                return Business(403, null);
+            }
+
+            var rows = GroupsOf(sessionUser).Select(g => $$"""{ "TenantId": {{g.TenantId}}, "GroupId": {{g.GroupId}}, "GroupName": "g{{g.GroupId}}" }""").ToList();
+            return Ok(null, $$"""{ "Offset": 0, "PageSize": 200, "TotalCount": {{rows.Count}}, "Data": [ {{string.Join(", ", rows)}} ] }""");
+        }
+
         if (path.StartsWith("/api/groups/", StringComparison.Ordinal) && path.EndsWith("/get", StringComparison.Ordinal))
         {
             if (!keyed)
@@ -103,6 +132,34 @@ internal sealed class FakePleasanterSso : HttpMessageHandler
         }
 
         return new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+
+    /// <summary>
+    /// 利用者が所属するグループ（直接・組織経由・子グループ経由）。無効なグループは含めない。
+    /// Pleasanter が <c>api/groups/get</c> の <c>GroupMembers</c> で展開して返すものを真似る。
+    /// </summary>
+    private IEnumerable<Group> GroupsOf(User user)
+    {
+        var found = Groups.Values
+            .Where(g => !g.Disabled && g.Members.Any(m => m.StartsWith($"User,{user.UserId},", StringComparison.Ordinal)
+                || (user.DeptId > 0 && m.StartsWith($"Dept,{user.DeptId},", StringComparison.Ordinal))))
+            .ToDictionary(g => g.GroupId);
+        bool added;
+        do
+        {
+            added = false;
+            foreach (var parent in Groups.Values.Where(g => !g.Disabled && !found.ContainsKey(g.GroupId)))
+            {
+                if (parent.Children.Any(c => found.Keys.Any(id => c.StartsWith($"Group,{id},", StringComparison.Ordinal))))
+                {
+                    found[parent.GroupId] = parent;
+                    added = true;
+                }
+            }
+        }
+        while (added);
+
+        return found.Values;
     }
 
     private User? SessionUserOf(string? cookie)
@@ -135,8 +192,9 @@ internal sealed class FakePleasanterSso : HttpMessageHandler
             ? $$"""{ "StatusCode": 200, "Response": {{response}} }"""
             : $$"""{ "StatusCode": 200, "Response": { "Offset": 0, "PageSize": 200, "TotalCount": {{(empty ? 0 : 1)}}, "Data": [ {{row}} ] } }""");
 
-    private static HttpResponseMessage Business(int status, string? _, HttpStatusCode http = HttpStatusCode.OK) =>
-        Json(http, $$"""{ "StatusCode": {{status}}, "Message": "x" }""");
+    /// <summary>業務のエラー。**HTTP の状態も同じ値**（Pleasanter の <c>ApiResults.Get</c> は <c>StatusCode</c> を HTTP の状態にも使う）。</summary>
+    private static HttpResponseMessage Business(int status, string? _) =>
+        Json((HttpStatusCode)status, $$"""{ "StatusCode": {{status}}, "Message": "x" }""");
 
     private static HttpResponseMessage Json(HttpStatusCode status, string json) =>
         new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };

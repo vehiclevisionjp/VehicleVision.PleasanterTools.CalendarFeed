@@ -107,6 +107,10 @@ public sealed class PleasanterSsoTests : IDisposable
 
     private static string CodeOf(JsonElement json) => json.GetProperty("code").GetString()!;
 
+    /// <summary>監査ログに残った、Pleasanter のログインの失敗の理由。</summary>
+    private async Task<List<string?>> FailuresAsync() =>
+        [.. (await _app.Service<IAuditLogStore>().ListAsync(new AuditLogQuery { Action = AuditActions.PleasanterSsoFailed, Limit = 500 })).Select(e => e.DetailJson)];
+
     // ---- 無効・設定 -----------------------------------------------------------------
 
     [Fact]
@@ -233,6 +237,48 @@ public sealed class PleasanterSsoTests : IDisposable
     }
 
     [Fact]
+    public async Task 既定で転送するのは認証_cookie_と分割だけ_名前は完全一致()
+    {
+        await EnableAsync();
+        Pleasanter.Login("c1", new FakePleasanterSso.User(1, 10, TestApp.AdminLoginId, "管理"));
+        var browser = NewBrowser().WithPleasanterCookie("c1");
+        browser.Cookies[FakePleasanterSso.AuthCookie + "C1"] = "part1";
+        browser.Cookies["Pleasanter_SessionGuid"] = "guid";
+        browser.Cookies[FakePleasanterSso.AuthCookie + "Other"] = "prefix-only";
+
+        await browser.CheckAsync();
+
+        var call = Assert.Single(Pleasanter.Calls);
+        Assert.Equal($"{FakePleasanterSso.AuthCookie}=c1; {FakePleasanterSso.AuthCookie}C1=part1", call.Cookie);
+    }
+
+    [Fact]
+    public async Task 長すぎる_cookie_は転送せず_問い合わせもしない()
+    {
+        await EnableAsync();
+        Pleasanter.Login(new string('a', 4097), new FakePleasanterSso.User(1, 10, TestApp.AdminLoginId, "管理"));
+        var browser = NewBrowser().WithPleasanterCookie(new string('a', 4097));
+
+        var response = await browser.CheckAsync();
+
+        Assert.Equal("unauthenticated", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
+        Assert.Empty(Pleasanter.Calls);
+        Assert.Equal(HttpStatusCode.Unauthorized, await browser.MeAsync());
+    }
+
+    [Fact]
+    public async Task 値の不正な_cookie_は転送しない()
+    {
+        await EnableAsync();
+        var browser = NewBrowser().WithPleasanterCookie("bad\\value");
+
+        var response = await browser.CheckAsync();
+
+        Assert.Equal("unauthenticated", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
+        Assert.Empty(Pleasanter.Calls);
+    }
+
+    [Fact]
     public async Task 本アプリに居ない利用者は通さない_既定は拒否()
     {
         await EnableAsync();
@@ -326,7 +372,7 @@ public sealed class PleasanterSsoTests : IDisposable
     }
 
     [Fact]
-    public async Task グループの所属_子グループも含む_は_API_キーで確かめる()
+    public async Task グループの所属_子グループも含む_は本人の_cookie_で確かめ_API_キーを使わない()
     {
         await EnableAsync(new() { [Prefix + "UNKNOWNUSER"] = "Register", [Prefix + "ALLOWEDGROUPIDS"] = "100" });
         Pleasanter.Groups[100] = new(100, false, [], ["Group,200,"]);
@@ -337,8 +383,44 @@ public sealed class PleasanterSsoTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await NewBrowser().WithPleasanterCookie("c1").CheckAsync()).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await NewBrowser().WithPleasanterCookie("c2").CheckAsync()).StatusCode);
 
-        // API キーを載せた問い合わせに、cookie は載っていない
-        Assert.All(Pleasanter.Calls.Where(c => c.Body.Contains("ApiKey")), c => Assert.Null(c.Cookie));
+        // 所属は本人の cookie で聞く（SessionLink）。本アプリの API キーは、どの問い合わせにも載らない
+        Assert.Contains(Pleasanter.Calls, c => c.Path == "/api/groups/get" && c.Cookie == $"{FakePleasanterSso.AuthCookie}=c1");
+        Assert.All(Pleasanter.Calls, c => Assert.DoesNotContain("ApiKey", c.Body));
+    }
+
+    [Fact]
+    public async Task 組織の無い利用者も_許可したグループに居れば入れる()
+    {
+        await EnableAsync(new() { [Prefix + "UNKNOWNUSER"] = "Register", [Prefix + "ALLOWEDGROUPIDS"] = "100" });
+        Pleasanter.Groups[100] = new(100, false, ["User,17,false"], []);
+        Pleasanter.Login("c1", new FakePleasanterSso.User(1, 17, "nodept", "組織なし", DeptId: 0));
+
+        Assert.Equal(HttpStatusCode.OK, (await NewBrowser().WithPleasanterCookie("c1").CheckAsync()).StatusCode);
+    }
+
+    [Fact]
+    public async Task 組織だけを許可するときは_グループを問い合わせない()
+    {
+        await EnableAsync(new() { [Prefix + "UNKNOWNUSER"] = "Register", [Prefix + "ALLOWEDDEPTIDS"] = "5" });
+        Pleasanter.Login("c1", new FakePleasanterSso.User(1, 18, "deptmember", "組織の人", DeptId: 5));
+
+        Assert.Equal(HttpStatusCode.OK, (await NewBrowser().WithPleasanterCookie("c1").CheckAsync()).StatusCode);
+        Assert.Equal(["/api/users/get"], Pleasanter.Calls.Select(c => c.Path));
+    }
+
+    [Fact]
+    public async Task 所属を問い合わせられなければ_通さず503()
+    {
+        await EnableAsync(new() { [Prefix + "UNKNOWNUSER"] = "Register", [Prefix + "ALLOWEDGROUPIDS"] = "100" });
+        Pleasanter.Groups[100] = new(100, false, ["User,19,false"], []);
+        Pleasanter.GroupsForbidden = true;
+        Pleasanter.Login("c1", new FakePleasanterSso.User(1, 19, "member", "所属者", DeptId: 9));
+
+        var response = await NewBrowser().WithPleasanterCookie("c1").CheckAsync();
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Null(await _app.Service<IAdminUserStore>().FindForLoginAsync("member"));
+        Assert.Contains(await FailuresAsync(), d => d == "upstream-error:membership-api-unavailable");
     }
 
     [Fact]
@@ -402,6 +484,47 @@ public sealed class PleasanterSsoTests : IDisposable
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal("upstream-error", CodeOf(await response.Content.ReadFromJsonAsync<JsonElement>()));
         Assert.Equal(HttpStatusCode.Unauthorized, await browser.MeAsync());
+    }
+
+    [Theory]
+    [InlineData("302", "upstream-error:redirect")]
+    [InlineData("html", "upstream-error:not-json")]
+    [InlineData("500", "upstream-error:unexpected-status")]
+    [InlineData("no-tenant", "upstream-error:unexpected-shape")]
+    public async Task 失敗の理由は監査ログにだけ残し_画面には決まった印だけ返す(string failure, string detail)
+    {
+        await EnableAsync();
+        Pleasanter.Login("c1", new FakePleasanterSso.User(1, 10, TestApp.AdminLoginId, "管理"));
+        switch (failure)
+        {
+            case "302": Pleasanter.Fail = HttpStatusCode.Found; break;
+            case "500": Pleasanter.Fail = HttpStatusCode.InternalServerError; break;
+            case "html": Pleasanter.ReturnHtml = true; break;
+            default: Pleasanter.OmitTenantId = true; break;
+        }
+
+        var response = await NewBrowser().WithPleasanterCookie("c1").CheckAsync();
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("""{"code":"upstream-error"}""", body);
+        Assert.Contains(await FailuresAsync(), d => d == detail);
+    }
+
+    [Fact]
+    public async Task API利用の禁止の経路にも_選んだ_cookie_だけを渡す()
+    {
+        await EnableAsync();
+        Pleasanter.ApiForbidden = true;
+        Pleasanter.Login("c1", new FakePleasanterSso.User(1, 10, TestApp.AdminLoginId, "管理"));
+        var browser = NewBrowser().WithPleasanterCookie("c1");
+        browser.Cookies["Pleasanter_SessionGuid"] = "guid";
+        browser.Cookies[AdminSessionGuard.SessionCookie] = "mine-secret";
+
+        Assert.Equal(HttpStatusCode.OK, (await browser.CheckAsync()).StatusCode);
+
+        Assert.All(Pleasanter.Calls.Where(c => c.Cookie is not null), c => Assert.Equal($"{FakePleasanterSso.AuthCookie}=c1", c.Cookie));
+        Assert.Contains(Pleasanter.Calls, c => c.Path == "/api/sessions/set");
     }
 
     [Fact]

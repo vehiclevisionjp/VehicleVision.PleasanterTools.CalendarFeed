@@ -250,7 +250,7 @@ public static class AppSettingDefinitions
         new(PleasanterSsoInternalBaseUrl, AppSettingGroups.PleasanterSso, AppSettingValueType.String, string.Empty, "本アプリから Pleasanter へ問い合わせる URL（サーバ間）", MaximumLength: 2000),
         new(PleasanterSsoLoginUrl, AppSettingGroups.PleasanterSso, AppSettingValueType.String, string.Empty, "Pleasanter のログイン画面の URL", MaximumLength: 2000),
         new(PleasanterSsoLogoutUrl, AppSettingGroups.PleasanterSso, AppSettingValueType.String, string.Empty, "Pleasanter のログアウト画面の URL", MaximumLength: 2000),
-        new(PleasanterSsoCookieNames, AppSettingGroups.PleasanterSso, AppSettingValueType.String, ".AspNetCore.Cookies,Pleasanter_SessionGuid", "Pleasanter へ転送する cookie の名前（前方一致）", MaximumLength: 500),
+        new(PleasanterSsoCookieNames, AppSettingGroups.PleasanterSso, AppSettingValueType.String, CalendarFeedAuthenticationSettings.DefaultPleasanterSsoCookieNames, "Pleasanter へ転送する cookie の名前（完全一致。分割 C1… も含む）", MaximumLength: 500),
         new(PleasanterSsoAllowedDeptIds, AppSettingGroups.PleasanterSso, AppSettingValueType.String, string.Empty, "許可する組織の ID", MaximumLength: 1024),
         new(PleasanterSsoAllowedGroupIds, AppSettingGroups.PleasanterSso, AppSettingValueType.String, string.Empty, "許可するグループの ID", MaximumLength: 1024),
         new(PleasanterSsoUnknownUser, AppSettingGroups.PleasanterSso, AppSettingValueType.String, "Reject", "本アプリに居ない利用者の扱い", AllowedValues: ["Reject", "Register"]),

@@ -315,7 +315,7 @@ export const de: Record<MessageKey, string> = {
   settingLabelCALENDARFEED_PLEASANTERSSO_INTERNALBASEURL: 'URL, mit der diese App Pleasanter abfragt (Server zu Server)',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGINURL: 'URL der Pleasanter-Anmeldeseite (ein Pfad auf demselben Host, der mit / beginnt, genügt)',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGOUTURL: 'URL der Pleasanter-Abmeldeseite (leer = nur von dieser App abmelden)',
-  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: 'Namen der an Pleasanter weitergeleiteten Cookies (Präfix-Treffer, durch Komma getrennt)',
+  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: 'Namen der an Pleasanter weitergeleiteten Cookies (exakte Übereinstimmung, durch Komma getrennt)',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDDEPTIDS: 'IDs erlaubter Organisationen (durch Komma getrennt; Bedingung für die automatische Registrierung)',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDGROUPIDS: 'IDs erlaubter Gruppen (durch Komma getrennt; Bedingung für die automatische Registrierung)',
   settingLabelCALENDARFEED_PLEASANTERSSO_UNKNOWNUSER: 'Umgang mit Personen, die es in dieser App nicht gibt (Reject = abweisen / Register = automatisch anlegen)',

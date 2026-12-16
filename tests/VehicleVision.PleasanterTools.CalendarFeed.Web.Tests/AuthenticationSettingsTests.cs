@@ -41,7 +41,7 @@ public sealed class AuthenticationSettingsTests
         Assert.Equal(SamlLoginIdSource.NameId, saml.LoginIdSource);
         Assert.Equal(TimeSpan.FromMinutes(5), sso.RevalidateInterval);
         Assert.Equal(TimeSpan.FromSeconds(5), sso.Timeout);
-        Assert.Equal([".AspNetCore.Cookies", "Pleasanter_SessionGuid"], sso.CookieNamePrefixes.ToArray());
+        Assert.Equal([".AspNetCore.Cookies"], sso.CookieNamePrefixes.ToArray());
         Assert.Equal("calendarfeed_", sso.OwnCookiePrefix);
         Assert.False(sso.ShouldForwardCookie("CALENDARFEED_admin"));
         Assert.True(sso.ShouldForwardCookie(".AspNetCore.CookiesC1"));
