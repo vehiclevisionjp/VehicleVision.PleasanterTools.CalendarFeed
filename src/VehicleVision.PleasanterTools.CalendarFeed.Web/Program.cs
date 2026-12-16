@@ -92,7 +92,7 @@ builder.Services.AddSingleton<ICalDavStore, CalDavStore>();
 builder.Services.AddSingleton<CalDavWriteService>();
 builder.Services.AddSingleton<SharedRateLimiter>();
 builder.Services.AddSingleton<RateLimitPurgeService>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<RateLimitPurgeService>());
+builder.Services.AddHostedService<RateLimitPurgeWorker>();
 builder.Services.AddSingleton<IMailPayloadProtector, MailPayloadProtector>();
 builder.Services.AddSingleton<IMailTransport, ConfiguredMailTransport>();
 builder.Services.AddSingleton<MailSender>();
