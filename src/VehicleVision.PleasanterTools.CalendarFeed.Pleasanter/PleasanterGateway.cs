@@ -128,13 +128,13 @@ public interface IPleasanterOptionsSource
 /// （<see cref="Dnc.PleasanterResponse.ApplicationStatusCode"/>。分類は <see cref="Dnc.PleasanterResponse.ErrorKind"/> に反映される）。
 /// </para>
 /// <para>
-/// <b>DotNetClient 0.3.0 に無いものを、ここで補っている。</b> 該当の変更を含む版へ上げたら、不要になった分を消す。
+/// <b>DotNetClient に無いものを、ここで補っている（0.7.0 で確認）。</b> 該当の変更を含む版へ上げたら、不要になった分を消す。
 /// </para>
 /// <list type="bullet">
 /// <item><description>HTTP 429（本文の <c>StatusCode</c> が 429 の場合も）を <see cref="PleasanterErrorKind.RateLimited"/> として分ける（DotNetClient は <c>Transient</c>）。
 /// 日次の上限は日付が変わるまで戻らず、購読側へ返す <c>Retry-After</c> の決め方が違うため。
 /// 本アプリは Pleasanter の <c>Retry-After</c> ヘッダを読まない（購読側へ返す待ち時間は、分類と API キーの利用者のタイムゾーンの 0 時で決める。
-/// DotNetClient の Retry-After の読み取りは 0.3.0 に入っておらず、次の版の予定）</description></item>
+/// DotNetClient は 0.4.0 から <c>Retry-After</c> を <see cref="Dnc.PleasanterResponse.RetryAfter"/> で返すが、本アプリは使わない）</description></item>
 /// </list>
 /// <para>ここに書いた応答の形は設計文書の推奨と参照ソースの確認に基づく。**実機の Pleasanter では未検証**（フェイクの通信とループバックのみ）。</para>
 /// </remarks>
@@ -307,6 +307,13 @@ public sealed class PleasanterGateway(HttpClient httpClient, IPleasanterOptionsS
         if (string.IsNullOrWhiteSpace(current.BaseUrl))
         {
             throw new PleasanterException(PleasanterErrorKind.Permanent, "Pleasanter の URL が設定されていません。管理画面の設定で指定してください。");
+        }
+
+        // 空・空白だけの API キーは、DotNetClient 0.6.0 から通信の前の ArgumentException になる（下の catch では URL の誤りに見えてしまう）。
+        // 0.5.0 までは空のまま送って Pleasanter の 401（Unauthorized）だったので、同じ分類で、通信せずに止める
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            throw new PleasanterException(PleasanterErrorKind.Unauthorized, "API キーが設定されていません。");
         }
 
         var dncOptions = new Dnc.PleasanterOptions
