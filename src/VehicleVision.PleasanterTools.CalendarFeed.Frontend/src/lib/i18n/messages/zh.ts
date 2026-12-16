@@ -315,7 +315,7 @@ export const zh: Record<MessageKey, string> = {
   settingLabelCALENDARFEED_PLEASANTERSSO_INTERNALBASEURL: '本应用向 Pleasanter 查询所用的 URL（服务器之间）',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGINURL: 'Pleasanter 登录界面的 URL（可以是以 / 开头的同一主机路径）',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGOUTURL: 'Pleasanter 注销界面的 URL（留空则仅注销本应用）',
-  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: '转发给 Pleasanter 的 cookie 名称（前缀匹配，以逗号分隔）',
+  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: '转发给 Pleasanter 的 cookie 名称（完全匹配，以逗号分隔）',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDDEPTIDS: '允许的组织 ID（以逗号分隔，自动注册的条件）',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDGROUPIDS: '允许的组 ID（以逗号分隔，自动注册的条件）',
   settingLabelCALENDARFEED_PLEASANTERSSO_UNKNOWNUSER: '对本应用中不存在的用户的处理（Reject＝拒绝／Register＝自动创建）',

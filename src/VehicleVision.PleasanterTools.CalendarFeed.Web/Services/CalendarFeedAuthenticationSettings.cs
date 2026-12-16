@@ -12,12 +12,23 @@ public static class CalendarFeedAuthenticationSettings
     public static PleasanterSsoSettingKeys SsoKeys { get; } = new(Prefix);
     public static SamlSettingKeys SamlKeys { get; } = new(Prefix);
 
+    /// <summary>
+    /// 転送する cookie の名前の既定。**Pleasanter の認証 cookie だけ**（SessionLink の既定と同じ。Issue #285）。
+    /// Core.Web の既定（<c>Pleasanter_SessionGuid</c> も含む）は使わない。<c>Pleasanter_SessionGuid</c> を送ると、
+    /// Pleasanter の <c>TokenCheck</c> が有効なときに API が通らなくなる（SessionLink の利用マニュアル 5 章）。
+    /// </summary>
+    public const string DefaultPleasanterSsoCookieNames = ".AspNetCore.Cookies";
+
     public static PleasanterSsoOptions ReadSso(Func<string, string?> valueOf)
     {
+        ArgumentNullException.ThrowIfNull(valueOf);
         try
         {
             return PleasanterSsoOptions.FromValues(
-                valueOf, SsoKeys, OwnCookiePrefix, AdminRoles.All, AdminRoles.Editor);
+                key => key == SsoKeys.CookieNamesKey && string.IsNullOrWhiteSpace(valueOf(key))
+                    ? DefaultPleasanterSsoCookieNames
+                    : valueOf(key),
+                SsoKeys, OwnCookiePrefix, AdminRoles.All, AdminRoles.Editor);
         }
         catch (AuthenticationSettingException exception)
         {

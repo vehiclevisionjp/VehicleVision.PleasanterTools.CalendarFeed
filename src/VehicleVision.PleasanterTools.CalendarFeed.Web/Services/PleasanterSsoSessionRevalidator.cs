@@ -32,7 +32,7 @@ public enum PleasanterSsoRevalidation
 /// </remarks>
 public sealed class PleasanterSsoSessionRevalidator(
     RuntimeSettings runtime,
-    IPleasanterSessionVerifier verifier,
+    SessionLinkVerifier verifier,
     IAdminSessionStore sessions,
     TimeProvider time,
     ILogger<PleasanterSsoSessionRevalidator> logger)

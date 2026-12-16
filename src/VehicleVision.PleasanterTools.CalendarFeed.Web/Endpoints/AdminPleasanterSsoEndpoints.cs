@@ -10,7 +10,7 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Endpoints;
 /// <remarks>
 /// <para>
 /// <b>流れ。</b> ログイン画面が <c>POST /admin/api/pleasanter-sso/check</c> を呼ぶ。サーバはブラウザから届いた Pleasanter の cookie を
-/// Pleasanter の API へ転送し（標準の <c>/api/users/get</c> を <c>Own</c> で絞る）、本人が返れば本アプリの管理者へ結び付けて本アプリの cookie を発行する。
+/// Pleasanter の API へ転送し（標準の <c>/api/users/get</c> を <c>Own</c> で絞る。SessionLink。Issue #285）、本人が返れば本アプリの管理者へ結び付けて本アプリの cookie を発行する。
 /// Pleasanter にログインしていなければ、画面は Pleasanter のログイン画面を別窓で開き、済むまでこの入口を繰り返し呼ぶ。
 /// </para>
 /// <para>
@@ -40,7 +40,7 @@ public static class AdminPleasanterSsoEndpoints
             RuntimeSettings settings,
             IAdminUserStore users,
             IAdminSessionStore sessions,
-            IPleasanterSessionVerifier verifier,
+            SessionLinkVerifier verifier,
             PleasanterSsoAuthenticator authenticator,
             AuditLogService audit,
             TimeProvider time,
@@ -124,7 +124,7 @@ public static class AdminPleasanterSsoEndpoints
         var test = group.MapPost("/test", async (
             HttpContext http,
             RuntimeSettings settings,
-            IPleasanterSessionVerifier verifier,
+            SessionLinkVerifier verifier,
             IAdminUserStore users,
             CancellationToken ct) =>
         {

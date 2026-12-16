@@ -115,6 +115,8 @@ builder.Services.AddPleasanterSessionVerifier(new PleasanterSessionVerifierSetti
     ApiKeySettingName = AppSettingDefinitions.PleasanterApiKey,
     LoggerCategory = "VehicleVision.PleasanterTools.CalendarFeed.Web.Services.PleasanterSessionVerifier",
 });
+// 本人確認・cookie の選別・所属の確認は SessionLink（Issue #285）。上の Core.Web の検証器は、利用者の API 利用が禁止されている（403）ときの代わりの経路にだけ使う
+builder.Services.AddSingleton<SessionLinkVerifier>();
 builder.Services.AddSingleton<PleasanterSsoSessionRevalidator>();
 
 // **購読 URL の総当たりを遅くする。** トークンは 256 bit なので当たらないが、無駄な負荷も止める

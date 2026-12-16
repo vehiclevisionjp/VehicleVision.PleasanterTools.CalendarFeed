@@ -315,7 +315,7 @@ export const en: Record<MessageKey, string> = {
   settingLabelCALENDARFEED_PLEASANTERSSO_INTERNALBASEURL: 'URL this app uses to query Pleasanter (server to server)',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGINURL: 'URL of the Pleasanter sign-in screen (a same-host path starting with / is fine)',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGOUTURL: 'URL of the Pleasanter sign-out screen (empty to sign out of this app only)',
-  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: 'Names of cookies forwarded to Pleasanter (prefix match, comma separated)',
+  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: 'Names of cookies forwarded to Pleasanter (exact match, comma separated)',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDDEPTIDS: 'Allowed department IDs (comma separated; condition for automatic registration)',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDGROUPIDS: 'Allowed group IDs (comma separated; condition for automatic registration)',
   settingLabelCALENDARFEED_PLEASANTERSSO_UNKNOWNUSER: 'People not in this app (Reject = deny / Register = create automatically)',

@@ -315,7 +315,7 @@ export const vi: Record<MessageKey, string> = {
   settingLabelCALENDARFEED_PLEASANTERSSO_INTERNALBASEURL: 'URL mà ứng dụng này dùng để truy vấn Pleasanter (giữa máy chủ với máy chủ)',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGINURL: 'URL của màn hình đăng nhập Pleasanter (có thể là đường dẫn cùng máy chủ bắt đầu bằng /)',
   settingLabelCALENDARFEED_PLEASANTERSSO_LOGOUTURL: 'URL của màn hình đăng xuất Pleasanter (để trống để chỉ đăng xuất khỏi ứng dụng này)',
-  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: 'Tên các cookie chuyển tiếp tới Pleasanter (khớp tiền tố, phân tách bằng dấu phẩy)',
+  settingLabelCALENDARFEED_PLEASANTERSSO_COOKIENAMES: 'Tên các cookie chuyển tiếp tới Pleasanter (khớp chính xác, phân tách bằng dấu phẩy)',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDDEPTIDS: 'ID các tổ chức được phép (phân tách bằng dấu phẩy; điều kiện để tự động đăng ký)',
   settingLabelCALENDARFEED_PLEASANTERSSO_ALLOWEDGROUPIDS: 'ID các nhóm được phép (phân tách bằng dấu phẩy; điều kiện để tự động đăng ký)',
   settingLabelCALENDARFEED_PLEASANTERSSO_UNKNOWNUSER: 'Cách xử lý người không có trong ứng dụng này (Reject = từ chối / Register = tự động tạo)',
