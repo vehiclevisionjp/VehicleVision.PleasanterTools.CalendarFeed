@@ -48,5 +48,6 @@ jobs:
             pkg:nuget/VehicleVision.PleasanterTools.Core.Contracts,
             pkg:nuget/VehicleVision.PleasanterTools.Core.Cli,
             pkg:nuget/VehicleVision.PleasanterTools.Core.Cli.Testing,
+            pkg:nuget/VehicleVision.PleasanterTools.Core.Security,
             pkg:nuget/VehicleVision.PleasanterTools.SessionLink
           comment-summary-in-pr: always
