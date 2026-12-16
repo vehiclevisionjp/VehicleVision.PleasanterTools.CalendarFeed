@@ -173,6 +173,20 @@ public sealed class PleasanterSsoTests : IDisposable
         var stale = await browser.WithPleasanterCookie("stale").CheckAsync();
         Assert.Equal("unauthenticated", (await stale.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
         Assert.Equal(HttpStatusCode.Unauthorized, await browser.MeAsync());
+
+        // SessionLink 0.6.0 から 401 に Unauthorized の理由が付くが、未ログインのまま扱い、失敗として監査ログに残さない
+        Assert.Contains(Pleasanter.Calls, c => c.Cookie is not null);
+        Assert.Empty(await FailuresAsync());
+    }
+
+    [Theory]
+    [InlineData(VehicleVision.PleasanterTools.SessionLink.SessionFailureReason.NoCookie, "no-cookie")]
+    [InlineData(VehicleVision.PleasanterTools.SessionLink.SessionFailureReason.Unauthorized, "not-logged-in")]
+    [InlineData(VehicleVision.PleasanterTools.SessionLink.SessionFailureReason.Redirect, "redirect")]
+    [InlineData(VehicleVision.PleasanterTools.SessionLink.SessionFailureReason.None, "failed")]
+    public void SessionLink_の理由は_未ログインの既存の印にそろえる(VehicleVision.PleasanterTools.SessionLink.SessionFailureReason reason, string expected)
+    {
+        Assert.Equal(expected, SessionLinkVerifier.ReasonOf(reason));
     }
 
     [Fact]

@@ -78,6 +78,7 @@ public sealed class SessionLinkVerifier(
         switch (session.Status)
         {
             case SessionLink.SessionCheck.NotLoggedIn:
+                // 0.6.0 から FailureReason に Unauthorized（401）などが付くが、判定は Status だけで行い、印も変えない
                 logger.LogInformation("Pleasanter は未ログインと答えました。");
                 return PleasanterSessionResult.Unauthenticated("not-logged-in");
 
@@ -145,8 +146,14 @@ public sealed class SessionLinkVerifier(
     }
 
     /// <summary>SessionLink の失敗の理由を、監査ログに残す短い理由（英小文字とハイフン）へ写す。<b>画面へは出さない。</b></summary>
+    /// <remarks>
+    /// SessionLink 0.6.0 から、未ログイン（<c>SessionCheck.NotLoggedIn</c>）にも理由（<c>NoCookie</c>・<c>Unauthorized</c>）が付く。
+    /// 本アプリは未ログインを <c>Status</c> で判定するので、ここへは来ない。来ても、未ログインの既存の印（<c>no-cookie</c>・<c>not-logged-in</c>）にそろえる。
+    /// </remarks>
     public static string ReasonOf(SessionLink.SessionFailureReason reason) => reason switch
     {
+        SessionLink.SessionFailureReason.NoCookie => "no-cookie",
+        SessionLink.SessionFailureReason.Unauthorized => "not-logged-in",
         SessionLink.SessionFailureReason.Redirect => "redirect",
         SessionLink.SessionFailureReason.NotJson => "not-json",
         SessionLink.SessionFailureReason.UnexpectedStatus => "unexpected-status",

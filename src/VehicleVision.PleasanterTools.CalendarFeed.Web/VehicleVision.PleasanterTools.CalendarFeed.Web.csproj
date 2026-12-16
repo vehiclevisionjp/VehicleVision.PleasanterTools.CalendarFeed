@@ -21,7 +21,7 @@
     <!-- Pleasanter のログインの設定の読み取りと、API 利用が禁止された利用者の代わりの経路（PleasanterSessionVerifier）。AtomFeed・Questionnaire と共通の部品 -->
     <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.6.1" />
     <!-- Pleasanter のログインの本人確認・cookie の選別・所属の確認（Issue #285）。当社の共通部品 -->
-    <PackageReference Include="VehicleVision.PleasanterTools.SessionLink" Version="0.4.0" />
+    <PackageReference Include="VehicleVision.PleasanterTools.SessionLink" Version="0.6.0" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter.csproj" />
   </ItemGroup>
 
