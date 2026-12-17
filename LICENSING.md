@@ -149,6 +149,7 @@ DotNetClient の条件は、次を参照してください。
 [DotNetClient の LICENSING.md](https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.DotNetClient/blob/develop/LICENSING.md)
 <!-- license:end dotnetclient -->
 
+<!-- license:begin sessionlink=on -->
 ### 例外: 当社の共通部品 SessionLink（LGPL／AGPL／商用のトリプルライセンス）
 
 本ソフトウェアは、当社の共通部品 SessionLink（`VehicleVision.PleasanterTools.SessionLink` の NuGet パッケージ）を利用します。
@@ -161,6 +162,7 @@ SessionLink は寛容ライセンスではなく、**LGPL-3.0-or-later・AGPL-3.
 
 SessionLink の条件は、次を参照してください。
 [SessionLink の LICENSING.md](https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.SessionLink/blob/develop/LICENSING.md)
+<!-- license:end sessionlink -->
 
 ## 当社の共通部品との組み合わせ
 
