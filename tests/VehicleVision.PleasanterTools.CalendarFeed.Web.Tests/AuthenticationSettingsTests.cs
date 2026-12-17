@@ -13,9 +13,16 @@ public sealed class AuthenticationSettingsTests
     [Fact]
     public void 設定キーは既存の設定定義と全件一致する()
     {
+        // Pleasanter のログインの鍵は SessionLink が持つ（本アプリが使わない本人確認の鍵も含む）。本アプリの設定定義の鍵は、すべてその中にある
+        var ssoKeys = CalendarFeedAuthenticationSettings.SsoKeys.GetType().GetProperties()
+            .Select(p => Assert.IsType<string>(p.GetValue(CalendarFeedAuthenticationSettings.SsoKeys))).ToHashSet();
+        var ssoDefinitions = AppSettingDefinitions.All.Where(d => d.Group == AppSettingGroups.PleasanterSso).Select(d => d.Key).ToArray();
+        Assert.NotEmpty(ssoDefinitions);
+        Assert.All(ssoDefinitions, key => Assert.Contains(key, ssoKeys));
+        Assert.All(ssoKeys, key => Assert.StartsWith("CALENDARFEED_PLEASANTERSSO_", key));
+
         foreach (var (keys, group, prefix) in new (object, string, string)[]
         {
-            (CalendarFeedAuthenticationSettings.SsoKeys, AppSettingGroups.PleasanterSso, "CALENDARFEED_PLEASANTERSSO_"),
             (CalendarFeedAuthenticationSettings.SamlKeys, AppSettingGroups.Saml, "CALENDARFEED_SAML_"),
         })
         {
@@ -32,22 +39,28 @@ public sealed class AuthenticationSettingsTests
         var sso = CalendarFeedAuthenticationSettings.ReadSso(_ => null);
         var saml = CalendarFeedAuthenticationSettings.ReadSaml(_ => null);
 
-        Assert.False(sso.Enabled);
+        Assert.False(sso.Admin.Enabled);
         Assert.False(saml.Enabled);
-        Assert.Equal("Editor", sso.RegisterRole);
+        Assert.Equal("Editor", sso.Admin.RegisterRole);
         Assert.Equal("Editor", saml.RegisterRole);
-        Assert.Equal(PleasanterLoginUnknownUserPolicy.Reject, sso.UnknownUser);
+        Assert.Equal(VehicleVision.PleasanterTools.SessionLink.PleasanterSsoUnknownUserPolicy.Reject, sso.Admin.UnknownUser);
         Assert.Equal(SamlUnknownUserPolicy.Reject, saml.UnknownUser);
         Assert.Equal(SamlLoginIdSource.NameId, saml.LoginIdSource);
-        Assert.Equal(TimeSpan.FromMinutes(5), sso.RevalidateInterval);
-        Assert.Equal(TimeSpan.FromSeconds(5), sso.Timeout);
-        Assert.Equal([".AspNetCore.Cookies"], sso.CookieNames.ToArray());
-        Assert.Equal("calendarfeed_", sso.OwnCookiePrefix);
+        Assert.Equal(TimeSpan.FromMinutes(5), sso.Admin.RevalidateInterval);
         Assert.Null(sso.Client);
-        Assert.False(sso.HasMembershipRestriction);
-        Assert.Empty(sso.LoginUrl);
-        Assert.Empty(sso.LogoutUrl);
-        Assert.Empty(sso.ButtonLabel);
+        Assert.False(sso.Admin.HasMembershipRestriction);
+        Assert.Empty(sso.Admin.LoginUrl);
+        Assert.Empty(sso.Admin.LogoutUrl);
+        Assert.Empty(sso.Admin.ButtonLabel);
+
+        // 内部 URL があれば本人確認の設定ができる。時間切れの既定は 5 秒・cookie は認証 cookie だけ・http の内部 URL も許す
+        var client = CalendarFeedAuthenticationSettings.ReadSso(key =>
+            key == "CALENDARFEED_PLEASANTERSSO_INTERNALBASEURL" ? "http://pleasanter.internal" : null).Client!;
+        Assert.Equal(TimeSpan.FromSeconds(5), client.Timeout);
+        Assert.Equal(".AspNetCore.Cookies", client.CookieName);
+        Assert.Empty(client.AdditionalCookieNames);
+        Assert.True(client.StrictVerification);
+        Assert.True(client.AllowInternalHttp);
         Assert.False(saml.SingleLogoutEnabled);
     }
 
@@ -64,7 +77,7 @@ public sealed class AuthenticationSettingsTests
         values["CALENDARFEED_SAML_REGISTERROLE"] = role.ToLowerInvariant();
         Assert.Equal(role, CalendarFeedAuthenticationSettings.ReadSaml(values.GetValueOrDefault).RegisterRole);
         Assert.Equal(role, CalendarFeedAuthenticationSettings.ReadSso(
-            key => key == "CALENDARFEED_PLEASANTERSSO_REGISTERROLE" ? role.ToLowerInvariant() : null).RegisterRole);
+            key => key == "CALENDARFEED_PLEASANTERSSO_REGISTERROLE" ? role.ToLowerInvariant() : null).Admin.RegisterRole);
     }
 
     [Theory]

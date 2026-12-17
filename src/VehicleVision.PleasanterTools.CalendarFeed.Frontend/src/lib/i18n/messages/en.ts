@@ -309,6 +309,7 @@ export const en: Record<MessageKey, string> = {
   pleasanterSsoErrorNotAllowed: 'This account does not belong to an allowed department or group.',
   pleasanterSsoErrorDisabled: 'This account has been disabled.',
   pleasanterSsoErrorUpstream: 'Could not verify with Pleasanter. Please try again later.',
+  pleasanterSsoErrorApiUnavailable: 'Could not verify because the use of the API is not allowed for you in Pleasanter. Ask your Pleasanter administrator to allow API use.',
   pleasanterSsoErrorSetup: 'Create the first administrator before using this.',
   pleasanterSsoTimeout: 'Time ran out without the sign-in being confirmed. Please try again.',
   settingLabelCALENDARFEED_PLEASANTERSSO_ENABLED: 'Enable Pleasanter sign-in',
@@ -364,6 +365,7 @@ export const en: Record<MessageKey, string> = {
   auditReasonMembershipNotConfigured: 'Allowed departments/groups for automatic registration are not set',
   auditReasonNotAllowed: 'Not in an allowed department or group',
   auditReasonUpstream: 'Could not verify with Pleasanter',
+  auditReasonApiUnavailable: 'API use is not allowed in Pleasanter',
   sessionRevokeOthers: 'Sign out all other devices',
   sessionRevoked: 'The device was signed out.',
 };

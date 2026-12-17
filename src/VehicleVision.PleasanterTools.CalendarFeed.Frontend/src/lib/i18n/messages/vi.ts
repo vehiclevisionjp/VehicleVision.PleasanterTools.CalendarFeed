@@ -309,6 +309,7 @@ export const vi: Record<MessageKey, string> = {
   pleasanterSsoErrorNotAllowed: 'Tài khoản này không thuộc tổ chức hoặc nhóm được phép.',
   pleasanterSsoErrorDisabled: 'Tài khoản này đã bị vô hiệu hóa.',
   pleasanterSsoErrorUpstream: 'Không thể xác minh với Pleasanter. Vui lòng thử lại sau.',
+  pleasanterSsoErrorApiUnavailable: 'Không thể xác minh vì Pleasanter không cho phép bạn dùng API. Hãy nhờ quản trị viên Pleasanter cho phép dùng API.',
   pleasanterSsoErrorSetup: 'Hãy tạo quản trị viên đầu tiên rồi mới sử dụng.',
   pleasanterSsoTimeout: 'Đã hết thời gian mà chưa xác nhận được đăng nhập. Vui lòng thử lại.',
   settingLabelCALENDARFEED_PLEASANTERSSO_ENABLED: 'Bật đăng nhập Pleasanter',
@@ -364,6 +365,7 @@ export const vi: Record<MessageKey, string> = {
   auditReasonMembershipNotConfigured: 'Chưa thiết lập tổ chức/nhóm được phép để tự động đăng ký',
   auditReasonNotAllowed: 'Không thuộc tổ chức hoặc nhóm được phép',
   auditReasonUpstream: 'Không thể xác minh với Pleasanter',
+  auditReasonApiUnavailable: 'Pleasanter không cho phép dùng API',
   sessionRevokeOthers: 'Đăng xuất tất cả thiết bị khác',
   sessionRevoked: 'Đã đăng xuất thiết bị.',
 };

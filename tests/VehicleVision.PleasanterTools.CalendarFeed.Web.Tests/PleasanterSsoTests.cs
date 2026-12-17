@@ -141,7 +141,7 @@ public sealed class PleasanterSsoTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, await Put(new() { [Prefix + "COOKIENAMES"] = "calendarfeed_admin" }));
         Assert.Equal(HttpStatusCode.BadRequest, await Put(new() { [Prefix + "COOKIENAMES"] = "calendar" }));
         Assert.Equal(HttpStatusCode.OK, await Put(new() { [Prefix + "COOKIENAMES"] = ".AspNetCore.Cookies, MyCookie" }));
-        Assert.False(_app.Service<RuntimeSettings>().Current.PleasanterSso.Enabled);
+        Assert.False(_app.Service<RuntimeSettings>().Current.PleasanterSso.Admin.Enabled);
     }
 
     [Fact]
@@ -537,9 +537,9 @@ public sealed class PleasanterSsoTests : IDisposable
 
         var response = await browser.CheckAsync();
 
-        // 503 と固定の印だけを返す。理由は監査ログへ残す
+        // 503 と固定の印だけを返す（画面が「API の利用の許可を依頼する」案内を出す）。理由は監査ログへ残す
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.Equal("""{"code":"upstream-error"}""", await response.Content.ReadAsStringAsync());
+        Assert.Equal("""{"code":"api-unavailable"}""", await response.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.Unauthorized, await browser.MeAsync());
         Assert.Contains(await FailuresAsync(), d => d == "upstream-error:api-unavailable");
 

@@ -8,7 +8,7 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
 /// <para>
 /// <b>cookie の選別・本人確認（<c>POST /api/users/get</c> を <c>Own</c> で絞る）・所属の取得と判定は SessionLink に任せる。</b>
 /// 本アプリが持つのは、結果を入口・再検証が使う形（<see cref="PleasanterLoginResult"/>）へ写すことだけ。
-/// SessionLink の設定（<see cref="PleasanterLoginOptions.Client"/>）と許可の規則（<see cref="PleasanterLoginOptions.AccessRules"/>）は、設定の読み取りで組み立て済み。
+/// SessionLink の本人確認の設定（<see cref="PleasanterSsoConfiguration.Client"/>）は、設定の読み取りで組み立て済み。
 /// </para>
 /// <para>
 /// 転送する cookie は、設定の名前の<b>完全一致</b>（と ASP.NET Core の分割 <c>C1</c>…）。本アプリの cookie（<c>calendarfeed_</c>）に重なる名前は、設定の読み取りが拒否する。
@@ -38,16 +38,17 @@ public sealed class SessionLinkVerifier(
 
     /// <summary>要求の cookie で、Pleasanter に本人を聞く。許可する所属の指定があれば、所属も確かめる。</summary>
     /// <param name="cookieHeaders">ブラウザから届いた <c>Cookie</c> ヘッダの生値。</param>
-    /// <param name="options">本アプリの Pleasanter のログインの設定。</param>
+    /// <param name="configuration">本アプリの Pleasanter のログインの設定。</param>
     /// <param name="cancellationToken">要求の取り消し。</param>
     public async Task<PleasanterLoginResult> VerifyAsync(
         StringValues cookieHeaders,
-        PleasanterLoginOptions options,
+        PleasanterSsoConfiguration configuration,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-        if (!options.Enabled || options.Client is not { } clientOptions)
+        var options = configuration.Admin;
+        if (!options.Enabled || configuration.Client is not { } clientOptions)
         {
             return PleasanterLoginResult.Error("disabled");
         }
@@ -92,7 +93,7 @@ public sealed class SessionLinkVerifier(
             return new PleasanterLoginResult(PleasanterLoginStatus.Authenticated, identity);
         }
 
-        var rules = options.AccessRules;
+        var rules = options.ToLoginAccessRules();
         var membership = await client.GetMembershipAsync(
             headers,
             identity.TenantId,

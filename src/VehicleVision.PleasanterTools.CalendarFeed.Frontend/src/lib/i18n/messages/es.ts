@@ -309,6 +309,7 @@ export const es: Record<MessageKey, string> = {
   pleasanterSsoErrorNotAllowed: 'Esta cuenta no pertenece a ninguna organización ni grupo permitido.',
   pleasanterSsoErrorDisabled: 'Esta cuenta ha sido desactivada.',
   pleasanterSsoErrorUpstream: 'No se pudo verificar con Pleasanter. Inténtelo de nuevo más tarde.',
+  pleasanterSsoErrorApiUnavailable: 'No se pudo verificar porque no se le permite usar la API en Pleasanter. Pida al administrador de Pleasanter que permita el uso de la API.',
   pleasanterSsoErrorSetup: 'Cree primero el primer administrador antes de usar esto.',
   pleasanterSsoTimeout: 'Se agotó el tiempo sin que se confirmara el inicio de sesión. Inténtelo de nuevo.',
   settingLabelCALENDARFEED_PLEASANTERSSO_ENABLED: 'Activar el inicio de sesión de Pleasanter',
@@ -364,6 +365,7 @@ export const es: Record<MessageKey, string> = {
   auditReasonMembershipNotConfigured: 'No se han configurado los departamentos/grupos permitidos para el registro automático',
   auditReasonNotAllowed: 'No pertenece a un departamento o grupo permitido',
   auditReasonUpstream: 'No se pudo verificar con Pleasanter',
+  auditReasonApiUnavailable: 'No se permite el uso de la API en Pleasanter',
   sessionRevokeOthers: 'Cerrar sesión en todos los demás dispositivos',
   sessionRevoked: 'Se cerró la sesión del dispositivo.',
 };

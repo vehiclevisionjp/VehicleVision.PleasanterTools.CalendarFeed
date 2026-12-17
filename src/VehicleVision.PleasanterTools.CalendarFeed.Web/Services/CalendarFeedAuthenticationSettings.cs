@@ -1,6 +1,7 @@
 using VehicleVision.PleasanterTools.CalendarFeed.Admin;
 using VehicleVision.PleasanterTools.CalendarFeed.Localization;
 using VehicleVision.PleasanterTools.Core.Web;
+using SessionLink = VehicleVision.PleasanterTools.SessionLink;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
 
@@ -9,22 +10,19 @@ public static class CalendarFeedAuthenticationSettings
 {
     public const string Prefix = "CALENDARFEED_";
     public const string OwnCookiePrefix = "calendarfeed_";
-    public static PleasanterLoginSettingKeys SsoKeys { get; } = new(Prefix);
+    public static SessionLink.PleasanterSsoOptionKeys SsoKeys { get; } = new(Prefix);
     public static SamlSettingKeys SamlKeys { get; } = new(Prefix);
 
     /// <summary>
-    /// 転送する cookie の名前の既定。**Pleasanter の認証 cookie だけ**（SessionLink の既定と同じ。Issue #285）。
+    /// 転送する cookie の名前の既定。**Pleasanter の認証 cookie だけ**（SessionLink の既定と同じ。名前は完全一致。Issue #285・#296）。
     /// <c>Pleasanter_SessionGuid</c> は含めない。<c>Pleasanter_SessionGuid</c> を送ると、
     /// Pleasanter の <c>TokenCheck</c> が有効なときに API が通らなくなる（SessionLink の利用マニュアル 5 章）。
     /// </summary>
-    public const string DefaultPleasanterSsoCookieNames = ".AspNetCore.Cookies";
+    public const string DefaultPleasanterSsoCookieNames = SessionLink.PleasanterSsoOptions.DefaultCookieName;
 
-    public static PleasanterLoginOptions ReadSso(Func<string, string?> valueOf)
-    {
-        ArgumentNullException.ThrowIfNull(valueOf);
-        return PleasanterLoginOptions.FromValues(
-            valueOf, SsoKeys, OwnCookiePrefix, AdminRoles.All, AdminRoles.Editor, DefaultPleasanterSsoCookieNames);
-    }
+    /// <summary>Pleasanter のログインの設定を読む。読み取りと検証は SessionLink（<see cref="PleasanterSsoConfiguration"/>）。</summary>
+    public static PleasanterSsoConfiguration ReadSso(Func<string, string?> valueOf) =>
+        PleasanterSsoConfiguration.FromValues(valueOf, Prefix, OwnCookiePrefix, AdminRoles.All, AdminRoles.Editor);
 
     public static SamlOptions ReadSaml(Func<string, string?> valueOf)
     {
