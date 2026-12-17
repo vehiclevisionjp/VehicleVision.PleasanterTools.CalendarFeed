@@ -61,7 +61,7 @@ python sso_roundtrip.py
 ```
 
 **本アプリと Pleasanter を同じホスト名（localhost）で動かす**（ポートは cookie に影響しない）。`02_sso_users.sql` は検証環境専用の利用者とパスワードを作る。
-**自動登録と所属**・**2 要素の途中**・**API 利用が禁止されたとき**などの細かい分岐は、`Web.Tests` の `PleasanterSsoTests`（偽の Pleasanter）が見る。
+**自動登録と所属**・**2 要素の途中**・**API 利用が禁止されたとき（入れない）**などの細かい分岐は、`Web.Tests` の `PleasanterSsoTests`（偽の Pleasanter）が見る。
 
 ## アプリの DB の結合テスト（4 RDBMS）
 

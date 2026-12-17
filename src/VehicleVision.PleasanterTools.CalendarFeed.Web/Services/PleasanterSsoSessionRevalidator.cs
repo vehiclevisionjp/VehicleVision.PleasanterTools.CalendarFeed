@@ -1,5 +1,4 @@
 using VehicleVision.PleasanterTools.CalendarFeed.Admin;
-using VehicleVision.PleasanterTools.Core.Web;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
 
@@ -63,18 +62,18 @@ public sealed class PleasanterSsoSessionRevalidator(
         var result = await verifier.VerifyAsync(http.Request.Headers.Cookie, options, cancellationToken).ConfigureAwait(false);
         switch (result.Status)
         {
-            case PleasanterSessionStatus.Authenticated
+            case PleasanterLoginStatus.Authenticated
                 when result.Identity is { } identity && identity.TenantId == keys.TenantId && identity.UserId == keys.UserId:
                 await sessions.TouchPleasanterVerifiedAsync(sessionId, now, cancellationToken).ConfigureAwait(false);
                 return PleasanterSsoRevalidation.Valid;
 
-            case PleasanterSessionStatus.Authenticated:
+            case PleasanterLoginStatus.Authenticated:
                 // 別人に入れ替わっている（Pleasanter で別の人がログインし直した）
                 logger.LogWarning("Pleasanter のログインが別の利用者に替わったため、セッションを終了します。");
                 return PleasanterSsoRevalidation.Rejected;
 
-            case PleasanterSessionStatus.NotAllowed:
-            case PleasanterSessionStatus.Unauthenticated:
+            case PleasanterLoginStatus.NotAllowed:
+            case PleasanterLoginStatus.Unauthenticated:
                 logger.LogInformation("Pleasanter でのログインまたは所属が許可されないため、セッションを終了します（{Reason}）。", result.Reason);
                 return PleasanterSsoRevalidation.Rejected;
 

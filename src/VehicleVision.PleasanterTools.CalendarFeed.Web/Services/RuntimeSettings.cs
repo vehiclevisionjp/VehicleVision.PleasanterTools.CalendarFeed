@@ -15,7 +15,7 @@ public sealed record RuntimeConfig(
     MailOptions Mail,
     MailSenderOptions MailSender,
     SamlOptions Saml,
-    PleasanterSsoOptions PleasanterSso,
+    PleasanterLoginOptions PleasanterSso,
     string? PublicBaseUrl,
     int AuditLogRetentionDays);
 

@@ -7,11 +7,11 @@ using VehicleVision.PleasanterTools.Core.Web;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Tests;
 
-/// <summary>Core へ渡す本アプリ固有の値と、多言語例外・SAML 実装との境界。</summary>
+/// <summary>本アプリの Pleasanter のログインの設定の読み取りと、Core の SAML の設定・多言語例外との境界。</summary>
 public sealed class AuthenticationSettingsTests
 {
     [Fact]
-    public void Coreの設定キーは既存の設定定義と全件一致する()
+    public void 設定キーは既存の設定定義と全件一致する()
     {
         foreach (var (keys, group, prefix) in new (object, string, string)[]
         {
@@ -36,15 +36,14 @@ public sealed class AuthenticationSettingsTests
         Assert.False(saml.Enabled);
         Assert.Equal("Editor", sso.RegisterRole);
         Assert.Equal("Editor", saml.RegisterRole);
-        Assert.Equal(PleasanterSsoUnknownUserPolicy.Reject, sso.UnknownUser);
+        Assert.Equal(PleasanterLoginUnknownUserPolicy.Reject, sso.UnknownUser);
         Assert.Equal(SamlUnknownUserPolicy.Reject, saml.UnknownUser);
         Assert.Equal(SamlLoginIdSource.NameId, saml.LoginIdSource);
         Assert.Equal(TimeSpan.FromMinutes(5), sso.RevalidateInterval);
         Assert.Equal(TimeSpan.FromSeconds(5), sso.Timeout);
-        Assert.Equal([".AspNetCore.Cookies"], sso.CookieNamePrefixes.ToArray());
+        Assert.Equal([".AspNetCore.Cookies"], sso.CookieNames.ToArray());
         Assert.Equal("calendarfeed_", sso.OwnCookiePrefix);
-        Assert.False(sso.ShouldForwardCookie("CALENDARFEED_admin"));
-        Assert.True(sso.ShouldForwardCookie(".AspNetCore.CookiesC1"));
+        Assert.Null(sso.Client);
         Assert.False(sso.HasMembershipRestriction);
         Assert.Empty(sso.LoginUrl);
         Assert.Empty(sso.LogoutUrl);

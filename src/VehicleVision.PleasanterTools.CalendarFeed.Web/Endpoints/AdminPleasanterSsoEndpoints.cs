@@ -2,7 +2,6 @@ using VehicleVision.PleasanterTools.CalendarFeed.Localization;
 using VehicleVision.PleasanterTools.CalendarFeed.Web.Localization;
 using VehicleVision.PleasanterTools.CalendarFeed.Admin;
 using VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
-using VehicleVision.PleasanterTools.Core.Web;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Endpoints;
 
@@ -67,15 +66,15 @@ public static class AdminPleasanterSsoEndpoints
             var verification = await verifier.VerifyAsync(http.Request.Headers.Cookie, options, ct);
             switch (verification.Status)
             {
-                case PleasanterSessionStatus.Unauthenticated:
+                case PleasanterLoginStatus.Unauthenticated:
                     // まだログインしていないだけ。画面は待つ間これを繰り返すので記録しない
                     return Results.Ok(new { status = "unauthenticated" });
 
-                case PleasanterSessionStatus.NotAllowed:
+                case PleasanterLoginStatus.NotAllowed:
                     await audit.WriteAsync(http, AuditActions.PleasanterSsoFailed, false, detail: verification.Reason);
                     return Results.Json(new { code = "not-allowed" }, statusCode: StatusCodes.Status403Forbidden);
 
-                case PleasanterSessionStatus.UpstreamError:
+                case PleasanterLoginStatus.UpstreamError:
                     await audit.WriteAsync(http, AuditActions.PleasanterSsoFailed, false, detail: $"upstream-error:{verification.Reason}");
                     return Results.Json(new { code = "upstream-error" }, statusCode: StatusCodes.Status503ServiceUnavailable);
             }
@@ -128,7 +127,7 @@ public static class AdminPleasanterSsoEndpoints
             IAdminUserStore users,
             CancellationToken ct) =>
         {
-            PleasanterSsoOptions options;
+            PleasanterLoginOptions options;
             try
             {
                 options = CalendarFeedAuthenticationSettings.ReadSso(key => key == CalendarFeedAuthenticationSettings.SsoKeys.EnabledKey
@@ -156,7 +155,7 @@ public static class AdminPleasanterSsoEndpoints
                 loginId = identity.LoginId,
                 name = identity.Name,
                 registered = matched is not null,
-                registrationAllowed = options.UnknownUser == PleasanterSsoUnknownUserPolicy.Register && options.HasMembershipRestriction,
+                registrationAllowed = options.UnknownUser == PleasanterLoginUnknownUserPolicy.Register && options.HasMembershipRestriction,
             });
         });
         test.AddEndpointFilter<AdminSessionFilter>();
