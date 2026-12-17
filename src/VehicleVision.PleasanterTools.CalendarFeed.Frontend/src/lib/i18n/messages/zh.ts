@@ -309,6 +309,7 @@ export const zh: Record<MessageKey, string> = {
   pleasanterSsoErrorNotAllowed: '此账号不属于允许的组织或组。',
   pleasanterSsoErrorDisabled: '此账号已被停用。',
   pleasanterSsoErrorUpstream: '无法向 Pleasanter 确认。请稍后重试。',
+  pleasanterSsoErrorApiUnavailable: '由于 Pleasanter 未允许使用 API，无法确认。请联系 Pleasanter 管理员，申请允许使用 API。',
   pleasanterSsoErrorSetup: '请先创建第一个管理员后再使用。',
   pleasanterSsoTimeout: '超时仍未确认登录。请重试。',
   settingLabelCALENDARFEED_PLEASANTERSSO_ENABLED: '启用 Pleasanter 登录',
@@ -364,6 +365,7 @@ export const zh: Record<MessageKey, string> = {
   auditReasonMembershipNotConfigured: '自动注册条件中的组织/组尚未设置',
   auditReasonNotAllowed: '不属于允许的组织/组',
   auditReasonUpstream: '无法通过 Pleasanter 确认',
+  auditReasonApiUnavailable: 'Pleasanter 未允许使用 API',
   sessionRevokeOthers: '退出所有其他设备',
   sessionRevoked: '该设备已退出登录。',
 };

@@ -2,7 +2,7 @@ using VehicleVision.PleasanterTools.CalendarFeed.Localization;
 using VehicleVision.PleasanterTools.CalendarFeed.Web.Localization;
 using VehicleVision.PleasanterTools.CalendarFeed.Admin;
 using VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
-using VehicleVision.PleasanterTools.Core.Web;
+using SessionLink = VehicleVision.PleasanterTools.SessionLink;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Endpoints;
 
@@ -52,7 +52,8 @@ public static class AdminPleasanterSsoEndpoints
             }
 
             var config = settings.Current;
-            var options = config.PleasanterSso;
+            var configuration = config.PleasanterSso;
+            var options = configuration.Admin;
             if (!options.Enabled)
             {
                 return Results.NotFound();
@@ -64,20 +65,23 @@ public static class AdminPleasanterSsoEndpoints
                 return Results.Conflict(new { code = "setup-required" });
             }
 
-            var verification = await verifier.VerifyAsync(http.Request.Headers.Cookie, options, ct);
+            var verification = await verifier.VerifyAsync(http.Request.Headers.Cookie, configuration, ct);
             switch (verification.Status)
             {
-                case PleasanterSessionStatus.Unauthenticated:
+                case PleasanterLoginStatus.Unauthenticated:
                     // まだログインしていないだけ。画面は待つ間これを繰り返すので記録しない
                     return Results.Ok(new { status = "unauthenticated" });
 
-                case PleasanterSessionStatus.NotAllowed:
+                case PleasanterLoginStatus.NotAllowed:
                     await audit.WriteAsync(http, AuditActions.PleasanterSsoFailed, false, detail: verification.Reason);
                     return Results.Json(new { code = "not-allowed" }, statusCode: StatusCodes.Status403Forbidden);
 
-                case PleasanterSessionStatus.UpstreamError:
+                case PleasanterLoginStatus.UpstreamError:
                     await audit.WriteAsync(http, AuditActions.PleasanterSsoFailed, false, detail: $"upstream-error:{verification.Reason}");
-                    return Results.Json(new { code = "upstream-error" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+                    // 利用者の API 利用が禁止されている（Pleasanter が 403）ときは、画面が「API の利用の許可を依頼する」案内を出せるよう、別の印にする
+                    return Results.Json(
+                        new { code = verification.Reason == "api-unavailable" ? "api-unavailable" : "upstream-error" },
+                        statusCode: StatusCodes.Status503ServiceUnavailable);
             }
 
             var identity = verification.Identity!;
@@ -128,10 +132,10 @@ public static class AdminPleasanterSsoEndpoints
             IAdminUserStore users,
             CancellationToken ct) =>
         {
-            PleasanterSsoOptions options;
+            PleasanterSsoConfiguration configuration;
             try
             {
-                options = CalendarFeedAuthenticationSettings.ReadSso(key => key == CalendarFeedAuthenticationSettings.SsoKeys.EnabledKey
+                configuration = CalendarFeedAuthenticationSettings.ReadSso(key => key == CalendarFeedAuthenticationSettings.SsoKeys.EnabledKey
                     ? "true"
                     : settings.Current.Snapshot.Values.TryGetValue(key, out var v) ? v : null);
             }
@@ -140,7 +144,7 @@ public static class AdminPleasanterSsoEndpoints
                 return Results.BadRequest(new { error = ex.Message });
             }
 
-            var verification = await verifier.VerifyAsync(http.Request.Headers.Cookie, options, ct);
+            var verification = await verifier.VerifyAsync(http.Request.Headers.Cookie, configuration, ct);
             if (verification.Identity is not { } identity)
             {
                 return Results.Ok(new { status = verification.Status.ToString(), reason = verification.Reason });
@@ -156,7 +160,7 @@ public static class AdminPleasanterSsoEndpoints
                 loginId = identity.LoginId,
                 name = identity.Name,
                 registered = matched is not null,
-                registrationAllowed = options.UnknownUser == PleasanterSsoUnknownUserPolicy.Register && options.HasMembershipRestriction,
+                registrationAllowed = configuration.Admin.UnknownUser == SessionLink.PleasanterSsoUnknownUserPolicy.Register && configuration.Admin.HasMembershipRestriction,
             });
         });
         test.AddEndpointFilter<AdminSessionFilter>();

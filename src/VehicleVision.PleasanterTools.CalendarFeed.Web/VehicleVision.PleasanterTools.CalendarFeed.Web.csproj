@@ -18,10 +18,10 @@
     <PackageReference Include="VehicleVision.PleasanterTools.Core.Mail" Version="0.6.1" />
     <!-- 秘密の暗号化・鍵ファイルの書き出し（Issue #262）。Core.Web も推移的に伴う -->
     <PackageReference Include="VehicleVision.PleasanterTools.Core.Security" Version="0.6.1" />
-    <!-- Pleasanter のログインの設定の読み取りと、API 利用が禁止された利用者の代わりの経路（PleasanterSessionVerifier）。AtomFeed・Questionnaire と共通の部品 -->
+    <!-- SAML の設定の読み取り・パスキー・パスワード・レート制限など。AtomFeed・Questionnaire と共通の部品 -->
     <PackageReference Include="VehicleVision.PleasanterTools.Core.Web" Version="0.6.1" />
     <!-- Pleasanter のログインの本人確認・cookie の選別・所属の確認（Issue #285）。当社の共通部品 -->
-    <PackageReference Include="VehicleVision.PleasanterTools.SessionLink" Version="0.6.0" />
+    <PackageReference Include="VehicleVision.PleasanterTools.SessionLink" Version="0.7.0" />
     <ProjectReference Include="..\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter\VehicleVision.PleasanterTools.CalendarFeed.Pleasanter.csproj" />
   </ItemGroup>
 

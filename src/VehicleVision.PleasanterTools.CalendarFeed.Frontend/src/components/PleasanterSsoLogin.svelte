@@ -35,6 +35,8 @@
         return t('pleasanterSsoErrorNotAllowed');
       case 'disabled':
         return t('pleasanterSsoErrorDisabled');
+      case 'api-unavailable':
+        return t('pleasanterSsoErrorApiUnavailable');
       case 'upstream-error':
         return t('pleasanterSsoErrorUpstream');
       case 'setup-required':

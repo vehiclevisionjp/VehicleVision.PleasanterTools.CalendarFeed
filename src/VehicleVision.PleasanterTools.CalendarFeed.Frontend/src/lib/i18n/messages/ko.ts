@@ -309,6 +309,7 @@ export const ko: Record<MessageKey, string> = {
   pleasanterSsoErrorNotAllowed: '이 계정은 허용된 조직·그룹에 속해 있지 않습니다.',
   pleasanterSsoErrorDisabled: '이 계정은 비활성화되어 있습니다.',
   pleasanterSsoErrorUpstream: 'Pleasanter에서 확인하지 못했습니다. 잠시 후 다시 시도하세요.',
+  pleasanterSsoErrorApiUnavailable: 'Pleasanter에서 API 사용이 허용되지 않아 확인하지 못했습니다. Pleasanter 관리자에게 API 사용 허용을 요청하세요.',
   pleasanterSsoErrorSetup: '먼저 첫 관리자를 만든 뒤에 사용하세요.',
   pleasanterSsoTimeout: '로그인이 확인되지 않은 채 시간이 지났습니다. 다시 시도하세요.',
   settingLabelCALENDARFEED_PLEASANTERSSO_ENABLED: 'Pleasanter 로그인 사용',
@@ -364,6 +365,7 @@ export const ko: Record<MessageKey, string> = {
   auditReasonMembershipNotConfigured: '자동 등록 조건의 조직·그룹이 설정되지 않았습니다',
   auditReasonNotAllowed: '허용된 조직·그룹에 속해 있지 않습니다',
   auditReasonUpstream: 'Pleasanter에서 확인하지 못했습니다',
+  auditReasonApiUnavailable: 'Pleasanter에서 API 사용이 허용되지 않았습니다',
   sessionRevokeOthers: '다른 모든 기기 로그아웃',
   sessionRevoked: '기기를 로그아웃했습니다.',
 };

@@ -311,6 +311,7 @@ export const ja = {
   pleasanterSsoErrorNotAllowed: 'このアカウントは、許可された組織・グループに所属していません。',
   pleasanterSsoErrorDisabled: 'このアカウントは無効化されています。',
   pleasanterSsoErrorUpstream: 'Pleasanter に確かめられませんでした。しばらくしてからやり直してください。',
+  pleasanterSsoErrorApiUnavailable: 'Pleasanter で API の利用が許可されていないため、確認できませんでした。Pleasanter の管理者に、API の利用の許可を依頼してください。',
   pleasanterSsoErrorSetup: '最初の管理者を作ってから使ってください。',
   pleasanterSsoTimeout: 'ログインが確認できないまま時間が過ぎました。もう一度お試しください。',
   settingLabelCALENDARFEED_PLEASANTERSSO_ENABLED: 'Pleasanter のログインを有効にする',
@@ -366,6 +367,7 @@ export const ja = {
   auditReasonMembershipNotConfigured: '自動登録の条件の組織・グループが未設定です',
   auditReasonNotAllowed: '許可された組織・グループに所属していません',
   auditReasonUpstream: 'Pleasanter に確かめられませんでした',
+  auditReasonApiUnavailable: 'Pleasanter で API の利用が許可されていません',
   sessionRevokeOthers: 'この端末以外をすべて終了',
   sessionRevoked: '端末を失効させました。',
 } as const;

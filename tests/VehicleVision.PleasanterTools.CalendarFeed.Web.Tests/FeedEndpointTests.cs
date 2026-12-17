@@ -130,7 +130,7 @@ internal sealed class TestApp : IDisposable
 
                 services.AddHttpClient<Pleasanter.PleasanterGateway>()
                     .ConfigurePrimaryHttpMessageHandler(() => Pleasanter);
-                services.AddHttpClient(VehicleVision.PleasanterTools.Core.Web.PleasanterSessionVerifier.HttpClientName)
+                services.AddHttpClient(SessionLinkVerifier.HttpClientName)
                     .ConfigurePrimaryHttpMessageHandler(() => PleasanterSso);
                 services.AddSingleton<TimeProvider>(Time);
                 services.AddSingleton<IMailTransport>(MailTransport);
