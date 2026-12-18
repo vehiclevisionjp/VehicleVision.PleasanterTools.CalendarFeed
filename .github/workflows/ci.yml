@@ -115,6 +115,9 @@ jobs:
       - name: 参照ソースの隔離を検査する
         run: bash ./scripts/reference-isolation-check.sh
 
+      - name: 参照ソースの隔離の検査を検証する（ネットワーク不要）
+        run: bash ./scripts/test-reference-isolation-check.sh
+
       - name: 参照取得スクリプトを検査する（ネットワーク不要）
         run: bash ./scripts/test-sync-reference.sh
 

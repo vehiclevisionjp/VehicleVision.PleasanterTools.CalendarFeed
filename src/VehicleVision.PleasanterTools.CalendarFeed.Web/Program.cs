@@ -92,7 +92,7 @@ builder.Services.AddSingleton<ICalDavStore, CalDavStore>();
 builder.Services.AddSingleton<CalDavWriteService>();
 builder.Services.AddSingleton<SharedRateLimiter>();
 builder.Services.AddSingleton<RateLimitPurgeService>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<RateLimitPurgeService>());
+builder.Services.AddHostedService<RateLimitPurgeWorker>();
 builder.Services.AddSingleton<IMailPayloadProtector, MailPayloadProtector>();
 builder.Services.AddSingleton<IMailTransport, ConfiguredMailTransport>();
 builder.Services.AddSingleton<MailSender>();
@@ -104,17 +104,19 @@ builder.Services.AddHostedService<AuditLogRetentionWorker>();
 builder.Services.AddSingleton<AdminSessionFilter>();
 builder.Services.AddSingleton<SamlAuthenticator>();
 builder.Services.AddSingleton<PleasanterSsoAuthenticator>();
-// ---- Pleasanter のログインの本人確認（Core.Web。Issue #137） ----
-// HttpClient（⚠️ cookie を覚えない・転送を追わない・時間切れは要求ごとに設定の値で掛ける）と検証器は Core.Web が登録する。
-// 本アプリの値は今までと同じものを渡す（sessions/set の鍵・ログで案内する設定名・ログのカテゴリ）
-builder.Services.AddSingleton<IPleasanterApiConnectionSource, RuntimePleasanterApiConnectionSource>();
-builder.Services.AddPleasanterSessionVerifier(new PleasanterSessionVerifierSettings
-{
-    SessionProbeKey = "VehicleVision.CalendarFeed.SsoProbe",
-    BaseUrlSettingName = AppSettingDefinitions.PleasanterBaseUrl,
-    ApiKeySettingName = AppSettingDefinitions.PleasanterApiKey,
-    LoggerCategory = "VehicleVision.PleasanterTools.CalendarFeed.Web.Services.PleasanterSessionVerifier",
-});
+// ---- Pleasanter のログインの本人確認（SessionLink。Issue #285・#296） ----
+// 問い合わせに使う HttpClient。⚠️ cookie を覚えない・転送を追わない（覚えると、ある管理者の cookie が別の管理者の問い合わせへ混ざる。
+// 追うと、ログイン画面への転送を成功と取り違える）。cookie は要求ごとに Cookie ヘッダで付ける。
+// 時間切れは要求ごとに設定の値で掛ける（SessionLink の設定の Timeout）ので、HttpClient の側は無限にしておく
+builder.Services
+    .AddHttpClient(SessionLinkVerifier.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        UseCookies = false,
+        AllowAutoRedirect = false,
+    });
+// cookie の選別・本人確認・所属の確認は SessionLink
+builder.Services.AddSingleton<SessionLinkVerifier>();
 builder.Services.AddSingleton<PleasanterSsoSessionRevalidator>();
 
 // **購読 URL の総当たりを遅くする。** トークンは 256 bit なので当たらないが、無駄な負荷も止める

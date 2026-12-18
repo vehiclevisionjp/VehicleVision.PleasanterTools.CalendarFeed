@@ -102,7 +102,7 @@ AGPL の義務（ソースコード開示・コピーレフト）を負わずに
 `Microsoft.Data.SqlClient.SNI.runtime`（ネイティブのライブラリ。Microsoft Software License Terms
 「MICROSOFT.DATA.SQLCLIENT.SNI LIBRARY」）が含まれます。MIT・BSD・Apache-2.0 ではない
 Microsoft 独自の許諾です。**選択肢 A・B のどちらでも**、この部品には次の条件が付きます
-（出典: パッケージ 7.1.0 内の `LICENSE.txt` 3 項（a）・5 項・6 項・11〜12 項、参照日 2026-10-27）。
+（出典: パッケージ 8.0.0 内の `LICENSE.txt` 3 項（a）・5 項・6 項・11〜12 項。7.1.0 の全文と同一であることを 2026-11-29 に確認）。
 
 - 本ソフトウェアの一部としてのみ頒布します。**単体では頒布・再配布しません**
 - 頒布先（再頒布する者と、エンドユーザー）は、この許諾と**同程度以上に部品を保護する条件**に同意するものとします。
@@ -149,9 +149,24 @@ DotNetClient の条件は、次を参照してください。
 [DotNetClient の LICENSING.md](https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.DotNetClient/blob/develop/LICENSING.md)
 <!-- license:end dotnetclient -->
 
+<!-- license:begin sessionlink=on -->
+### 例外: 当社の共通部品 SessionLink（LGPL／AGPL／商用のトリプルライセンス）
+
+本ソフトウェアは、当社の共通部品 SessionLink（`VehicleVision.PleasanterTools.SessionLink` の NuGet パッケージ）を利用します。
+SessionLink は寛容ライセンスではなく、**LGPL-3.0-or-later・AGPL-3.0-or-later・商用ライセンスの 3 層**で提供されます。
+著作権者は本ソフトウェアと同じ、当社です。
+
+- **A（AGPL）を選ぶ場合**: SessionLink も AGPL で利用します
+- **B（商用）を選ぶ場合**: 本ソフトウェアの商用ライセンスは、本ソフトウェアに組み込まれた SessionLink を含みます。
+  SessionLink を単体で利用する場合と、VehicleVision.PleasanterTools 以外へ組み込む場合は、SessionLink の条件によります
+
+SessionLink の条件は、次を参照してください。
+[SessionLink の LICENSING.md](https://github.com/vehiclevisionjp/VehicleVision.PleasanterTools.SessionLink/blob/develop/LICENSING.md)
+<!-- license:end sessionlink -->
+
 ## 当社の共通部品との組み合わせ
 
-VehicleVision.PleasanterTools の各ツールと、当社の共通部品（Core・DotNetClient）を組み合わせて使う場合は、
+VehicleVision.PleasanterTools の各ツールと、当社の共通部品（Core・DotNetClient・SessionLink）を組み合わせて使う場合は、
 **呼ぶ側のツールと、呼ばれる側の共通部品を、一体として扱います。**
 共通部品は、呼ぶ側のツールの一部として、そのツールの利用条件（AGPL または商用ライセンス）で提供します。
 当社のツール以外（外部のアプリケーション）が共通部品を使う場合と、共通部品を単体で使う場合は、

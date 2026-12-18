@@ -121,15 +121,16 @@ internal sealed class TestApp : IDisposable
             builder.ConfigureTestServices(services =>
             {
                 // **監査ログの掃除の常駐処理は動かさない**（起動直後の掃除が、テストが書いた古い記録を先に消して、掃除の件数を数えるテストが落ちた。Issue #179）。
-                // 掃除そのものは AuditLogRetentionService.SweepAsync をテストが呼んで確かめる
-                foreach (var worker in services.Where(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(AuditLogRetentionWorker)).ToList())
+                // 掃除そのものは AuditLogRetentionService.SweepAsync をテストが呼んで確かめる。
+                // **レート制限の古い数えの掃除の常駐処理も同じ理由で外す**（Issue #288）。RateLimitPurgeService.SweepAsync をテストが呼ぶ
+                foreach (var worker in services.Where(d => d.ServiceType == typeof(IHostedService) && SweepWorkers.Contains(d.ImplementationType)).ToList())
                 {
                     services.Remove(worker);
                 }
 
                 services.AddHttpClient<Pleasanter.PleasanterGateway>()
                     .ConfigurePrimaryHttpMessageHandler(() => Pleasanter);
-                services.AddHttpClient(VehicleVision.PleasanterTools.Core.Web.PleasanterSessionVerifier.HttpClientName)
+                services.AddHttpClient(SessionLinkVerifier.HttpClientName)
                     .ConfigurePrimaryHttpMessageHandler(() => PleasanterSso);
                 services.AddSingleton<TimeProvider>(Time);
                 services.AddSingleton<IMailTransport>(MailTransport);
@@ -139,6 +140,11 @@ internal sealed class TestApp : IDisposable
 
         SetUpAdmin = setUpAdmin;
     }
+
+    /// <summary>
+    /// テストでは動かさない、起動直後に DB を掃除する常駐処理。テストが書いた古い行を先に消して、掃除の件数を数えるテストを不安定にする。
+    /// </summary>
+    internal static readonly Type[] SweepWorkers = [typeof(AuditLogRetentionWorker), typeof(RateLimitPurgeWorker)];
 
     public FakePleasanter Pleasanter { get; } = new();
 

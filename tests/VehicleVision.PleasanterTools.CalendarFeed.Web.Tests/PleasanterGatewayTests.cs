@@ -71,6 +71,22 @@ public sealed class PleasanterGatewayTests
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task APIキーが空なら_通信せずにUnauthorizedで止める(string apiKey)
+    {
+        // DotNetClient 0.6.0 から、空のキーは通信の前の ArgumentException になる。URL の誤りと取り違えず、0.5.0 までの 401 と同じ分類にする
+        var stub = new Stub((_, _) => Json(HttpStatusCode.OK, OkBody));
+
+        var failure = await Assert.ThrowsAsync<PleasanterException>(
+            () => Create(stub).GetRecordsAsync(apiKey, 123, 0, 200, null));
+
+        Assert.Equal(PleasanterErrorKind.Unauthorized, failure.Kind);
+        Assert.DoesNotContain("URL", failure.Message);
+        Assert.Empty(stub.Requests);
+    }
+
+    [Theory]
     [InlineData(HttpStatusCode.Unauthorized, PleasanterErrorKind.Unauthorized)]
     [InlineData(HttpStatusCode.BadRequest, PleasanterErrorKind.Permanent)]
     [InlineData(HttpStatusCode.Forbidden, PleasanterErrorKind.Permanent)]

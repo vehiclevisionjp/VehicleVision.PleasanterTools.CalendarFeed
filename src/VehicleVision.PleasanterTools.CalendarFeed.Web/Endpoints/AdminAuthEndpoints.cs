@@ -49,7 +49,7 @@ public static class AdminAuthEndpoints
         group.MapGet("/status", async (IAdminUserStore users, AdminAuthOptions options, RuntimeSettings settings, CancellationToken ct) =>
         {
             var saml = settings.Current.Saml;
-            var sso = settings.Current.PleasanterSso;
+            var sso = settings.Current.PleasanterSso.Admin;
             return Results.Ok(new
             {
                 setupRequired = await users.CountAsync(ct) == 0,

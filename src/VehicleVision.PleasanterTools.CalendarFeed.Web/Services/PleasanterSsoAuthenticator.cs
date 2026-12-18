@@ -1,4 +1,4 @@
-using VehicleVision.PleasanterTools.Core.Web;
+using SessionLink = VehicleVision.PleasanterTools.SessionLink;
 using PasswordHasher = VehicleVision.PleasanterTools.CalendarFeed.Security.PasswordHasher;
 using VehicleVision.PleasanterTools.CalendarFeed.Admin;
 using VehicleVision.PleasanterTools.CalendarFeed.Security;
@@ -41,7 +41,7 @@ public sealed class PleasanterSsoAuthenticator(IAdminUserStore users, ILogger<Pl
 {
     /// <summary>ログイン ID から管理者を決める。居なければ設定に従って作るか断る。</summary>
     public async Task<PleasanterSsoResolveResult> ResolveAsync(
-        string loginId, PleasanterSsoOptions options, CancellationToken cancellationToken = default)
+        string loginId, SessionLink.PleasanterSsoAdminSettings options, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(loginId);
         ArgumentNullException.ThrowIfNull(options);
@@ -52,7 +52,7 @@ public sealed class PleasanterSsoAuthenticator(IAdminUserStore users, ILogger<Pl
 
         if (user is null)
         {
-            if (options.UnknownUser != PleasanterSsoUnknownUserPolicy.Register)
+            if (options.UnknownUser != SessionLink.PleasanterSsoUnknownUserPolicy.Register)
             {
                 logger.LogInformation("Pleasanter から来た利用者は本アプリに居ないため通しませんでした。");
                 return new PleasanterSsoResolveResult(PleasanterSsoResolveOutcome.Unknown);

@@ -114,17 +114,27 @@ public static class SharedRateLimits
             Endpoints.AdminPleasanterSsoEndpoints.CheckRateLimitPolicy, FixedParameters.PleasanterSso));
 }
 
-/// <summary>古い数えの行を、定期的に消す。</summary>
-public sealed class RateLimitPurgeService(IRateLimitStore store, TimeProvider time, ILogger<RateLimitPurgeService> logger) : BackgroundService
+/// <summary>古い数えの行を消す（掃除の本体）。</summary>
+public sealed class RateLimitPurgeService(IRateLimitStore store, TimeProvider time)
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromHours(1);
-
     /// <summary>窓が 1 日より前の行は要らない（最長の窓でも 5 分）。</summary>
     private static readonly TimeSpan Keep = TimeSpan.FromDays(1);
 
     /// <summary>古い行を消す。消した件数を返す。</summary>
     public async Task<int> SweepAsync(CancellationToken cancellationToken) =>
         await store.PurgeAsync((time.GetUtcNow() - Keep).ToUnixTimeSeconds(), cancellationToken).ConfigureAwait(false);
+}
+
+/// <summary>
+/// 掃除（<see cref="RateLimitPurgeService"/>）を、起動時と一定間隔で呼ぶ常駐処理。
+/// </summary>
+/// <remarks>
+/// 掃除の本体と分けてあるのは、テストが常駐処理だけを外せるようにするため。
+/// 起動直後の掃除がテストの書き込みと競合し、掃除の件数を数えるテストがまれに落ちる（Issue #288。監査ログの掃除の #179 と同じ）。
+/// </remarks>
+public sealed class RateLimitPurgeWorker(RateLimitPurgeService purge, ILogger<RateLimitPurgeWorker> logger) : BackgroundService
+{
+    private static readonly TimeSpan Interval = TimeSpan.FromHours(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -133,7 +143,7 @@ public sealed class RateLimitPurgeService(IRateLimitStore store, TimeProvider ti
         {
             try
             {
-                await SweepAsync(stoppingToken).ConfigureAwait(false);
+                await purge.SweepAsync(stoppingToken).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
