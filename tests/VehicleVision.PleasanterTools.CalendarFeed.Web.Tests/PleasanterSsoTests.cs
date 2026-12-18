@@ -341,6 +341,28 @@ public sealed class PleasanterSsoTests : IDisposable
         Assert.Equal(0, await fresh.Service<IAdminUserStore>().CountAsync());
     }
 
+    [Fact]
+    public async Task 権限ツリーとテナント管理者条件を両方満たさなければ拒否する()
+    {
+        using var app = new TestApp(setUpAdmin: true, extraSettings: new()
+        {
+            [Prefix + "ENABLED"] = "true",
+            [Prefix + "INTERNALBASEURL"] = "https://pleasanter.internal",
+            [Prefix + "LOGINURL"] = "/users/login",
+            ["PleasanterSso:RequireTenantManager"] = "true",
+            ["PleasanterSso:LoginPolicy:Tenant"] = "Allow",
+            ["PleasanterSso:LoginPolicy:Users:42"] = "Deny",
+        });
+        using var admin = app.AdminClient();
+        var browser = new Browser(app.RawClient()).WithPleasanterCookie("c1");
+        app.PleasanterSso.Login("c1", new FakePleasanterSso.User(1, 42, "admin", "管理者", TenantManager: true));
+        Assert.Equal(HttpStatusCode.Forbidden, (await browser.CheckAsync()).StatusCode);
+        app.PleasanterSso.Login("c1", new FakePleasanterSso.User(1, 43, "admin", "一般利用者"));
+        Assert.Equal(HttpStatusCode.Forbidden, (await browser.CheckAsync()).StatusCode);
+        app.PleasanterSso.Login("c1", new FakePleasanterSso.User(1, 43, "admin", "管理者", TenantManager: true));
+        Assert.Equal(HttpStatusCode.OK, (await browser.CheckAsync()).StatusCode);
+    }
+
     // ---- 自動登録（JIT）と所属 ---------------------------------------------------------
 
     [Fact]
