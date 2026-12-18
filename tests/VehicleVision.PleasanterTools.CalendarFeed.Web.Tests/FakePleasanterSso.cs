@@ -11,7 +11,7 @@ internal sealed class FakePleasanterSso : HttpMessageHandler
     public const string ApiKey = "global-api-key";
 
     /// <summary>Pleasanter の利用者。</summary>
-    public sealed record User(int TenantId, int UserId, string LoginId, string Name, int DeptId = 1);
+    public sealed record User(int TenantId, int UserId, string LoginId, string Name, int DeptId = 1, bool TenantManager = false);
 
     /// <summary>Pleasanter のグループ。</summary>
     public sealed record Group(int GroupId, bool Disabled, string[] Members, string[] Children, int TenantId = 1);
@@ -182,7 +182,7 @@ internal sealed class FakePleasanterSso : HttpMessageHandler
     }
 
     private static string UserJson(User u) =>
-        $$"""{ "TenantId": {{u.TenantId}}, "UserId": {{u.UserId}}, "LoginId": {{JsonSerializer.Serialize(u.LoginId)}}, "Name": {{JsonSerializer.Serialize(u.Name)}}, "DeptId": {{u.DeptId}} }""";
+        $$"""{ "TenantId": {{u.TenantId}}, "UserId": {{u.UserId}}, "LoginId": {{JsonSerializer.Serialize(u.LoginId)}}, "Name": {{JsonSerializer.Serialize(u.Name)}}, "DeptId": {{u.DeptId}}, "TenantManager": {{JsonSerializer.Serialize(u.TenantManager)}} }""";
 
     private static string GroupJson(Group g) =>
         $$"""{ "TenantId": {{g.TenantId}}, "GroupId": {{g.GroupId}}, "Disabled": {{(g.Disabled ? "true" : "false")}}, "GroupMembers": {{JsonSerializer.Serialize(g.Members)}}, "GroupChildren": {{JsonSerializer.Serialize(g.Children)}} }""";

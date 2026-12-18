@@ -31,7 +31,8 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
 /// <param name="logger">ログの出し先。</param>
 public sealed class SessionLinkVerifier(
     IHttpMessageHandlerFactory handlers,
-    ILogger<SessionLinkVerifier> logger)
+    ILogger<SessionLinkVerifier> logger,
+    IConfiguration? appConfiguration = null)
 {
     /// <summary>問い合わせに使うハンドラーの名前。cookie を覚えない・転送を追わない設定で登録する。</summary>
     public const string HttpClientName = "PleasanterSso";
@@ -83,6 +84,42 @@ public sealed class SessionLinkVerifier(
                 var reason = ReasonOf(session.FailureReason);
                 logger.LogWarning("Pleasanter の本人確認が成り立ちませんでした（{Reason}）。", reason);
                 return PleasanterLoginResult.Error(reason);
+        }
+
+        var privileged = appConfiguration is not null && appConfiguration.GetValue<int?>("PleasanterSso:PrivilegedTenantId") == session.TenantId.Value
+            && appConfiguration.GetSection("PleasanterSso:PrivilegedUsers").Get<string[]>() is { } privilegedUsers
+            && privilegedUsers.Contains(session.LoginId, StringComparer.Ordinal);
+        var requireTenantManager = appConfiguration?.GetValue<bool>("PleasanterSso:RequireTenantManager") == true;
+        var tenantManagerOrPolicy = appConfiguration?.GetValue<bool>("PleasanterSso:TenantManagerOrLoginPolicy") == true;
+        if (!privileged && requireTenantManager && (session.TenantManager != true || tenantManagerOrPolicy))
+        {
+            return new PleasanterLoginResult(PleasanterLoginStatus.NotAllowed, Reason: "tenant-manager-required");
+        }
+
+        if (!privileged && !(tenantManagerOrPolicy && session.TenantManager == true))
+        {
+            var policy = appConfiguration?.GetSection("PleasanterSso:LoginPolicy")
+                .Get<SessionLink.LoginPolicyRules>(o => o.ErrorOnUnknownConfiguration = true);
+            if (policy is null && tenantManagerOrPolicy)
+            {
+                return new PleasanterLoginResult(PleasanterLoginStatus.NotAllowed, Reason: "login-policy-denied");
+            }
+
+            if (policy is not null)
+            {
+                var outcome = await client.EvaluateLoginPolicyAsync(
+                    headers, session.TenantId.Value, session, policy, cancellationToken: cancellationToken).ConfigureAwait(false);
+                if (!outcome.Allowed)
+                {
+                    return outcome.Membership switch
+                    {
+                        SessionLink.MembershipCheck.Found => new PleasanterLoginResult(PleasanterLoginStatus.NotAllowed, Reason: "login-policy-denied"),
+                        SessionLink.MembershipCheck.NotLoggedIn => PleasanterLoginResult.Unauthenticated("membership-not-logged-in"),
+                        SessionLink.MembershipCheck.ApiUnavailable => PleasanterLoginResult.Error("membership-api-unavailable"),
+                        _ => PleasanterLoginResult.Error("membership-failed"),
+                    };
+                }
+            }
         }
 
         var identity = new PleasanterLoginIdentity(
