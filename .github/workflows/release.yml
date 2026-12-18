@@ -294,10 +294,12 @@ jobs:
           # Dockerfile と同じ構成にする。資格情報の実値は含めず、設定の説明と
           # ライセンスだけを足す。ZIP の直下がそのまま wwwroot になる形にする。
           cp LICENSE LICENSING.md LICENSE-COMMERCIAL.md NOTICE "$publish_dir/"
+          cp -R _documents "$publish_dir/"
 
           # 発行コマンドが成功しても、フロントエンドを先に作り忘れると画面が無い
           # ZIP ができる。利用者が配置してから気付かないよう、Release 前に止める。
           required=(
+            "_documents/導入-更新運用手順書.md"
             VehicleVision.PleasanterTools.CalendarFeed.Web.dll
             web.config
             wwwroot/admin/index.html
