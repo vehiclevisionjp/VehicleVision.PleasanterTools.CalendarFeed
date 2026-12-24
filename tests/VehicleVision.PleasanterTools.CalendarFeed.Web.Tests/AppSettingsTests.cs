@@ -304,7 +304,7 @@ public sealed class AppSettingsTests : IDisposable
         var invited = await (await admin.PostAsJsonAsync("/admin/api/users", new { loginId = "bob@example.com", role = AdminRoles.Editor })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(invited.GetProperty("invitation").GetProperty("mailSent").GetBoolean());
 
-        Assert.Equal(SendOutcome.Sent, await _app.Service<MailSender>().SendOnceAsync());
+        Assert.Equal(MailSendOutcome.Sent, await _app.Service<MailOutboxWorker>().SendOnceAsync());
         Assert.Equal("bob@example.com", Assert.Single(_app.MailTransport.Sent).ToAddress);
     }
 }

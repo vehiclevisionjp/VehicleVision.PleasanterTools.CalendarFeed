@@ -41,7 +41,7 @@ flowchart LR
     - Pleasanter の API キーはリクエストボディに載せる方式（`Context.cs`）。本アプリが代理で載せ替える
 - **書き込みを許すフィードは、管理画面で明示的に有効化**する（既定は無効）。購読 URL のトークンでは書き込めない
 - **書いた人は Pleasanter の更新者として残る**（利用者本人の API キーなので、権限・更新履歴・監査が Pleasanter 側で成立する）
-- 認証失敗の連続は既存の共有レート制限（`SharedRateLimiter`）に載せる
+- 認証失敗の連続は既存の共有レート制限（Core.Web の `SharedRateLimiter`）に載せる
 
 ## 4. CalDAV の最小実装（RFC 4791）
 
