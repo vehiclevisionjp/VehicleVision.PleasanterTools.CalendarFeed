@@ -8,6 +8,8 @@ using VehicleVision.PleasanterTools.CalendarFeed.Feeds;
 using VehicleVision.PleasanterTools.CalendarFeed.Pleasanter;
 using VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
 
+using VehicleVision.PleasanterTools.Core.Web;
+
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Endpoints;
 
 /// <summary>
@@ -50,7 +52,7 @@ public static class CalDavEndpoints
         app.MapMethods("/.well-known/caldav", ["GET", "HEAD", "PROPFIND", "OPTIONS"], () => Results.Redirect(CalDavPaths.Root, permanent: true));
 
         // 回数と窓は RateLimit.json の Policies:CalDav（既定は IP ごとに 5 分に 600 回）
-        var filter = new SharedRateLimitFilter(RateLimitPolicy, FixedParameters.CalDav);
+        var filter = new SharedRateLimitFilter(RateLimitPolicy, SharedRateLimits.FromParameter(FixedParameters.CalDav));
         app.MapMethods("/caldav", AllMethods, Handle).AddEndpointFilter(filter).ExcludeFromDescription();
         app.MapMethods("/caldav/{**path}", AllMethods, Handle).AddEndpointFilter(filter).ExcludeFromDescription();
     }

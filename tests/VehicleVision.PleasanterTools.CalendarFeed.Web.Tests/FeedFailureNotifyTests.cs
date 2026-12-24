@@ -44,8 +44,8 @@ public sealed class FeedFailureNotifyTests : IDisposable
 
     private async Task<List<VehicleVision.PleasanterTools.Core.Mail.OutgoingMail>> DrainAsync()
     {
-        var sender = _app.Service<MailSender>();
-        while (await sender.SendOnceAsync() == SendOutcome.Sent)
+        var sender = _app.Service<MailOutboxWorker>();
+        while (await sender.SendOnceAsync() == MailSendOutcome.Sent)
         {
         }
 

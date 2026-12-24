@@ -76,8 +76,8 @@ public sealed class RateLimitedFeedTests : IDisposable
             await _app.Client().GetAsync(path);
         }
 
-        var sender = _app.Service<MailSender>();
-        while (await sender.SendOnceAsync() == SendOutcome.Sent)
+        var sender = _app.Service<MailOutboxWorker>();
+        while (await sender.SendOnceAsync() == MailSendOutcome.Sent)
         {
         }
 

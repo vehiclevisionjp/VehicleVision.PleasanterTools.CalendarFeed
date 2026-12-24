@@ -90,12 +90,25 @@ builder.Services.AddSingleton<IMailOutbox, MailOutbox>();
 builder.Services.AddSingleton<IRateLimitStore, RateLimitStore>();
 builder.Services.AddSingleton<ICalDavStore, CalDavStore>();
 builder.Services.AddSingleton<CalDavWriteService>();
-builder.Services.AddSingleton<SharedRateLimiter>();
+builder.Services.AddSingleton<IRateLimitCounter, StoreRateLimitCounter>();
+builder.Services.AddSharedRateLimiter();
 builder.Services.AddSingleton<RateLimitPurgeService>();
 builder.Services.AddHostedService<RateLimitPurgeWorker>();
 builder.Services.AddSingleton<IMailPayloadProtector, MailPayloadProtector>();
 builder.Services.AddSingleton<IMailTransport, ConfiguredMailTransport>();
-builder.Services.AddSingleton<MailSender>();
+builder.Services.AddSingleton<IMailOutboxSource, MailOutboxSource>();
+builder.Services.AddSingleton(sp =>
+{
+    var settings = sp.GetRequiredService<RuntimeSettings>();
+    // 設定は毎周読み直す（管理画面で編集した送信の上限が、再起動なしで効く）
+    return new MailOutboxWorker(
+        sp.GetRequiredService<IMailOutboxSource>(),
+        sp.GetRequiredService<IMailTransport>(),
+        sp.GetRequiredService<IMailPayloadProtector>(),
+        () => settings.Current.MailSender,
+        sp.GetRequiredService<TimeProvider>(),
+        sp.GetRequiredService<ILogger<MailOutboxWorker>>());
+});
 builder.Services.AddSingleton<AdminInvitationMailer>();
 builder.Services.AddHostedService<MailSenderHostedService>();
 builder.Services.AddSingleton<AuditLogService>();

@@ -128,8 +128,8 @@ public static class ParameterFiles
             ["SesRegion"] = "CALENDARFEED_MAIL_SES_REGION",
             ["AcsEndpoint"] = "CALENDARFEED_MAIL_ACS_ENDPOINT",
             ["SendTimeoutSeconds"] = "CALENDARFEED_MAIL_TIMEOUT_SECONDS",
-            ["SendPerMinute"] = MailSenderOptions.MaxSendsPerMinuteKey,
-            ["Worker"] = MailSenderOptions.WorkerKey,
+            ["SendPerMinute"] = MailSenderSettings.MaxSendsPerMinuteKey,
+            ["Worker"] = MailSenderSettings.WorkerKey,
             ["AuditLogRetentionDays"] = AppSettings.AuditLogRetentionDays,
             ["ForwardedProxyNetworks"] = AppSettings.ForwardedProxyNetworks,
         }.ToImmutableDictionary(StringComparer.OrdinalIgnoreCase);
