@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using CoreSecretFiles = VehicleVision.PleasanterTools.Core.Web.SecretFiles;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Services;
 
@@ -49,9 +50,6 @@ public static class ParameterFiles
 
     /// <summary>設定名に付けると「値を読むファイルのパス」になる接尾辞（<c>CALENDARFEED_SECRET_KEY_FILE</c>）。</summary>
     public const string FileSuffix = "_FILE";
-
-    /// <summary>値のファイルの大きさの上限（バイト）。複数行の証明書が収まれば十分。</summary>
-    private const int MaxValueFileBytes = 64 * 1024;
 
     /// <summary>読む対象。</summary>
     private static readonly ImmutableArray<string> Names =
@@ -243,6 +241,8 @@ public static class ParameterFiles
     /// </remarks>
     private static IEnumerable<KeyValuePair<string, string?>> SecretFilesOf()
     {
+        // ファイルの読み取りと受理の条件は Core.Web の SecretFiles。Core へ渡す前後で、本アプリの従来の扱いを保つ
+        var environment = new List<KeyValuePair<string, string?>>();
         foreach (var setting in FileBackedSettings.Where(s => s.StartsWith("CALENDARFEED_", StringComparison.Ordinal)))
         {
             var variable = setting + FileSuffix;
@@ -252,37 +252,24 @@ public static class ParameterFiles
                 continue;
             }
 
-            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(setting)))
+            // Core は絶対パスだけを受ける。本アプリは相対パス（現在のディレクトリから）も受けるので、直して渡す
+            environment.Add(new KeyValuePair<string, string?>(variable, Path.GetFullPath(path)));
+
+            // Core は空文字も「指定あり」として併記を拒否する。本アプリは空文字を指定なしとするので、渡さない
+            var direct = Environment.GetEnvironmentVariable(setting);
+            if (!string.IsNullOrEmpty(direct))
             {
-                throw new InvalidOperationException(
-                    $"{setting} と {variable} が両方指定されています。どちらか一方にしてください（値は表示しません）。");
+                environment.Add(new KeyValuePair<string, string?>(setting, direct));
             }
+        }
 
-            string value;
-            try
-            {
-                var info = new FileInfo(path);
-                if (!info.Exists)
-                {
-                    throw new InvalidOperationException($"{variable} が指すファイルがありません: {path}");
-                }
-
-                if (info.Length > MaxValueFileBytes)
-                {
-                    throw new InvalidOperationException($"{variable} が指すファイルが大きすぎます（上限 {MaxValueFileBytes} バイト）: {path}");
-                }
-
-                value = File.ReadAllText(path).TrimEnd('\r', '\n');
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // ex.Message にパスは載るが値は載らない。理由は名前とパスだけにする
-                throw new InvalidOperationException($"{variable} が指すファイルを読めません: {path}", ex);
-            }
-
+        foreach (var (setting, content) in CoreSecretFiles.Read(environment, "CALENDARFEED_"))
+        {
+            // Core は末尾の改行を 1 つだけ落とす。本アプリは末尾の改行をすべて落とす
+            var value = content!.TrimEnd('\r', '\n');
             if (value.Length == 0)
             {
-                throw new InvalidOperationException($"{variable} が指すファイルが空です: {path}");
+                throw new InvalidOperationException($"{setting}{FileSuffix} が指すファイルが空です");
             }
 
             yield return new KeyValuePair<string, string?>(setting, value);

@@ -1,6 +1,6 @@
-using System.Globalization;
 using Microsoft.Net.Http.Headers;
 using VehicleVision.PleasanterTools.CalendarFeed.Localization;
+using VehicleVision.PleasanterTools.Core.Web;
 
 namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Localization;
 
@@ -11,42 +11,13 @@ namespace VehicleVision.PleasanterTools.CalendarFeed.Web.Localization;
 /// </remarks>
 public static class RequestLanguage
 {
-    /// <summary>要求の言語。品質値（<c>q</c>）の高い順に見て、最初に対応する言語を返す。</summary>
-    public static string? Of(HttpContext? http)
-    {
-        if (http is null || !http.Request.Headers.TryGetValue(HeaderNames.AcceptLanguage, out var values))
-        {
-            return null;
-        }
+    private static readonly HashSet<string> Supported = new(ServerMessages.Languages, StringComparer.Ordinal);
 
-        var candidates = new List<(string Code, double Quality, int Order)>();
-        var order = 0;
-        foreach (var value in values)
-        {
-            foreach (var part in (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            {
-                var pieces = part.Split(';', StringSplitOptions.TrimEntries);
-                var quality = 1.0;
-                foreach (var parameter in pieces.Skip(1))
-                {
-                    if (parameter.StartsWith("q=", StringComparison.OrdinalIgnoreCase)
-                        && double.TryParse(parameter[2..], NumberStyles.Float, CultureInfo.InvariantCulture, out var q))
-                    {
-                        quality = q;
-                    }
-                }
-
-                candidates.Add((pieces[0].Split('-', '_')[0].ToLowerInvariant(), quality, order++));
-            }
-        }
-
-        return candidates
-            .Where(c => c.Quality > 0 && ServerMessages.Languages.Contains(c.Code))
-            .OrderByDescending(c => c.Quality)
-            .ThenBy(c => c.Order)
-            .Select(c => c.Code)
-            .FirstOrDefault();
-    }
+    /// <summary>要求の言語。品質値（<c>q</c>）の高い順に見て、最初に対応する言語を返す（解釈は Core.Web の <c>AcceptLanguage</c>）。</summary>
+    public static string? Of(HttpContext? http) =>
+        http is not null && http.Request.Headers.TryGetValue(HeaderNames.AcceptLanguage, out var values)
+            ? AcceptLanguage.Resolve(values, Supported)
+            : null;
 }
 
 /// <summary>
