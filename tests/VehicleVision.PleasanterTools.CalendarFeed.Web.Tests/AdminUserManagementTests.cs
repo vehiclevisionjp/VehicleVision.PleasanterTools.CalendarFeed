@@ -469,7 +469,7 @@ public sealed class AdminInvitationMailTests : IDisposable
         Assert.DoesNotContain("bob@example.com", raw);
         Assert.DoesNotContain(token, raw);
 
-        Assert.Equal(SendOutcome.Sent, await _app.Service<MailSender>().SendOnceAsync());
+        Assert.Equal(MailSendOutcome.Sent, await _app.Service<MailOutboxWorker>().SendOnceAsync());
 
         var mail = Assert.Single(_app.MailTransport.Sent);
         Assert.Equal("bob@example.com", mail.ToAddress);
@@ -477,7 +477,7 @@ public sealed class AdminInvitationMailTests : IDisposable
         Assert.Contains($"http://feed.test/admin/invitations/accept?token={Uri.EscapeDataString(token)}", mail.Body);
         Assert.Contains("(UTC)", mail.Body);
         Assert.Empty(await RawOutboxAsync());
-        Assert.Equal(SendOutcome.Idle, await _app.Service<MailSender>().SendOnceAsync());
+        Assert.Equal(MailSendOutcome.Idle, await _app.Service<MailOutboxWorker>().SendOnceAsync());
     }
 
     [Fact]
@@ -487,7 +487,7 @@ public sealed class AdminInvitationMailTests : IDisposable
 
         Assert.False(invitation.GetProperty("mailSent").GetBoolean());
         Assert.Contains(token, invitation.GetProperty("url").GetString());
-        Assert.Equal(SendOutcome.Idle, await _app.Service<MailSender>().SendOnceAsync());
+        Assert.Equal(MailSendOutcome.Idle, await _app.Service<MailOutboxWorker>().SendOnceAsync());
     }
 
     [Fact]
@@ -511,9 +511,9 @@ public sealed class AdminInvitationMailTests : IDisposable
         var reissued = (await (await _app.AdminClient().PostAsync($"/admin/api/users/{id}/invitation", null)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("invitation");
 
         Assert.True(reissued.GetProperty("mailSent").GetBoolean());
-        var mailer = _app.Service<MailSender>();
-        Assert.Equal(SendOutcome.Sent, await mailer.SendOnceAsync());
-        Assert.Equal(SendOutcome.Sent, await mailer.SendOnceAsync());
+        var mailer = _app.Service<MailOutboxWorker>();
+        Assert.Equal(MailSendOutcome.Sent, await mailer.SendOnceAsync());
+        Assert.Equal(MailSendOutcome.Sent, await mailer.SendOnceAsync());
         Assert.Equal(2, _app.MailTransport.Sent.Count);
         Assert.Equal(InvitationMailTexts.For("ja").Subject, _app.MailTransport.Sent[0].Subject);
     }
@@ -523,7 +523,7 @@ public sealed class AdminInvitationMailTests : IDisposable
     {
         await InviteAsync("bob@example.com");
         _app.MailTransport.Failure = new MailDeliveryException("一時的に送れない", isTransient: true);
-        Assert.Equal(SendOutcome.Rescheduled, await _app.Service<MailSender>().SendOnceAsync());
+        Assert.Equal(MailSendOutcome.Rescheduled, await _app.Service<MailOutboxWorker>().SendOnceAsync());
 
         var status = await _app.AdminClient().GetFromJsonAsync<JsonElement>("/admin/api/mail/status");
         Assert.True(status.GetProperty("ready").GetBoolean());
@@ -533,7 +533,7 @@ public sealed class AdminInvitationMailTests : IDisposable
         // 再送の時刻まで進めて、今度は恒久的な失敗
         _app.Time.Advance(TimeSpan.FromHours(2));
         _app.MailTransport.Failure = new MailDeliveryException("宛先が無い", isTransient: false);
-        Assert.Equal(SendOutcome.DeadLettered, await _app.Service<MailSender>().SendOnceAsync());
+        Assert.Equal(MailSendOutcome.DeadLettered, await _app.Service<MailOutboxWorker>().SendOnceAsync());
 
         await _app.AdminClient().PostAsJsonAsync("/admin/api/login", new { loginId = TestApp.AdminLoginId, password = TestApp.AdminPassword });
         status = await _app.AdminClient().GetFromJsonAsync<JsonElement>("/admin/api/mail/status");
@@ -552,7 +552,7 @@ public sealed class AdminInvitationMailTests : IDisposable
             await connection.ExecuteAsync("UPDATE Core_MailOutbox SET PayloadProtected = 'broken'");
         }
 
-        Assert.Equal(SendOutcome.DeadLettered, await _app.Service<MailSender>().SendOnceAsync());
+        Assert.Equal(MailSendOutcome.DeadLettered, await _app.Service<MailOutboxWorker>().SendOnceAsync());
         Assert.Empty(_app.MailTransport.Sent);
     }
 }

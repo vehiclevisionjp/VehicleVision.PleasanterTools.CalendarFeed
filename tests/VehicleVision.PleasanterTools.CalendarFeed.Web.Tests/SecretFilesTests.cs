@@ -57,6 +57,40 @@ public sealed class SecretFilesTests : IDisposable
     }
 
     [Fact]
+    public void 末尾の改行は_いくつあっても取る()
+    {
+        Environment.SetEnvironmentVariable(SecretKeyFile, WriteSecret("secret_key", "abc\r\n\n\n"));
+
+        Assert.Equal("abc", Build()[AppSettings.SecretKey]);
+    }
+
+    [Fact]
+    public void 相対パスは_現在のディレクトリから読む()
+    {
+        var name = $"calendarfeed-relative-{Guid.NewGuid():N}";
+        File.WriteAllText(name, "relative-value");
+        try
+        {
+            Environment.SetEnvironmentVariable(SecretKeyFile, name);
+
+            Assert.Equal("relative-value", Build()[AppSettings.SecretKey]);
+        }
+        finally
+        {
+            File.Delete(name);
+        }
+    }
+
+    [Fact]
+    public void 本体の環境変数が空文字なら_ファイルの指定だけが効く()
+    {
+        Environment.SetEnvironmentVariable(AppSettings.SecretKey, string.Empty);
+        Environment.SetEnvironmentVariable(SecretKeyFile, WriteSecret("secret_key", "from-file"));
+
+        Assert.Equal("from-file", Build()[AppSettings.SecretKey]);
+    }
+
+    [Fact]
     public void 途中の改行は残す_複数行の証明書()
     {
         const string pem = "-----BEGIN CERTIFICATE-----\nMIIC\nAAAA\n-----END CERTIFICATE-----";
@@ -110,7 +144,7 @@ public sealed class SecretFilesTests : IDisposable
     public void ファイルが無い_空_大きすぎるときは_起動時に落とす()
     {
         Environment.SetEnvironmentVariable(SecretKeyFile, Path.Combine(_dir, "none"));
-        Assert.Contains("ありません", Assert.Throws<InvalidOperationException>(Build).Message);
+        Assert.Contains("見つかりません", Assert.Throws<InvalidOperationException>(Build).Message);
 
         Environment.SetEnvironmentVariable(SecretKeyFile, WriteSecret("empty", "\n"));
         Assert.Contains("空", Assert.Throws<InvalidOperationException>(Build).Message);
